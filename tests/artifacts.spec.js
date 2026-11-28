@@ -67,6 +67,14 @@ const artifactPages = [
     ogImage: "/artifacts/plumber-service-reports/social/og.png",
     xImage: "/artifacts/plumber-service-reports/social/x.png",
   },
+  {
+    slug: "bakery-demand-forecast",
+    path: "/artifacts/bakery-demand-forecast",
+    heading: "The Bakery:",
+    canonical: "https://aismallbizguru.com/artifacts/bakery-demand-forecast",
+    ogImage: "/artifacts/bakery-demand-forecast/social/og.png",
+    xImage: "/artifacts/bakery-demand-forecast/social/x.png",
+  },
 ];
 
 for (const width of [320, 390, 768, 1440]) {
@@ -464,7 +472,121 @@ test("OBOPOA-001 Plumber demo enforces unknowns, contradiction detection, mandat
   expect(interactionRequests).toEqual([]);
 });
 
-test("all three artifact pages remain readable with JavaScript disabled", async ({
+test("OBOPOA-002 Bakery simulator handles stockout censoring, conservative-bake counterexample, insufficient history fallback, custom bake overrides, validation, and zero input telemetry", async ({
+  page,
+}) => {
+  const allRequests = [];
+  const interactionRequests = [];
+  let trackingInteractions = false;
+  page.on("request", (req) => {
+    const url = req.url();
+    allRequests.push(url);
+    if (
+      trackingInteractions &&
+      !url.includes("/cdn-cgi/rum") &&
+      !url.startsWith("https://analytics.aismallbizguru.com/collect") &&
+      !url.startsWith("https://static.cloudflareinsights.com/beacon.min.js")
+    ) {
+      interactionRequests.push(url);
+    }
+  });
+
+  await page.goto("./artifacts/bakery-demand-forecast");
+  const pageOrigin = new URL(page.url()).origin;
+  await page.waitForLoadState("load");
+  trackingInteractions = true;
+
+  // 1. Default Butter Croissant on Saturday: censoring banner visible, high 75.8% critical fractile,
+  // censoring-adjusted mean > naive sold mean, recommended bake > forecast mean
+  await expect(page.locator("[data-censoring-banner]")).toBeVisible();
+  await expect(page.locator("[data-insufficient-banner]")).toBeHidden();
+  await expect(page.locator('[data-output="critical-fractile"]')).toContainText(
+    "75.8%",
+  );
+  const adjustedMeanText = await page
+    .locator('[data-output="forecast-mean"]')
+    .textContent();
+  const naiveMeanText = await page
+    .locator('[data-output="naive-mean"]')
+    .textContent();
+  const adjustedMean = Number.parseFloat(adjustedMeanText);
+  const naiveMean = Number.parseFloat(naiveMeanText);
+  expect(adjustedMean).toBeGreaterThan(naiveMean);
+  const defaultRec = Number.parseInt(
+    await page.locator('[data-output="recommended-bake"]').textContent(),
+    10,
+  );
+  expect(defaultRec).toBeGreaterThan(adjustedMean);
+  await expect(page.locator("tbody[data-matrix-body] tr")).toHaveCount(3);
+  await expect(page.locator("tbody[data-history-body] tr")).toHaveCount(4);
+
+  // 2. Toggle to naive POS sold count -> uplift hides and forecast mean equals naive mean
+  await page.getByLabel(/Naive POS sold count/).check();
+  await expect(page.locator("#field-stockout-uplift")).toBeHidden();
+  const naiveModeMean = Number.parseFloat(
+    await page.locator('[data-output="forecast-mean"]').textContent(),
+  );
+  expect(naiveModeMean).toBeCloseTo(naiveMean, 1);
+
+  // 3. Switch to Seasonal Fruit Tart (high waste counterexample): 40.0% fractile, bake below mean
+  const tartBtn = page.getByRole("button", { name: /Seasonal Fruit Tart/ });
+  await tartBtn.click();
+  await expect(tartBtn).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator('[data-output="critical-fractile"]')).toContainText(
+    "40.0%",
+  );
+  const tartMean = Number.parseFloat(
+    await page.locator('[data-output="forecast-mean"]').textContent(),
+  );
+  const tartRec = Number.parseInt(
+    await page.locator('[data-output="recommended-bake"]').textContent(),
+    10,
+  );
+  expect(tartRec).toBeLessThan(tartMean);
+
+  // 4. Switch to New Scone (9-day launch history): triggers insufficient comparable weekday fallback
+  const sconeBtn = page.getByRole("button", { name: /New Scone/ });
+  await sconeBtn.click();
+  await expect(sconeBtn).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("[data-insufficient-banner]")).toBeVisible();
+
+  // 5. Custom bake override + "Use recommended" button
+  await page.locator("#bake-quantity").fill("95");
+  await expect(page.locator('[data-output="planned-bake"]')).toContainText("95");
+  await page.locator('[data-action="use-recommended"]').click();
+  const snappedRec = Number.parseInt(
+    await page.locator('[data-output="recommended-bake"]').textContent(),
+    10,
+  );
+  await expect(page.locator("#bake-quantity")).toHaveValue(String(snappedRec));
+
+  // 6. Keyboard Reset defaults restores Butter Croissant
+  const resetBtn = page.getByRole("button", { name: "Reset defaults" });
+  await resetBtn.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#selling-price")).toHaveValue("4.75");
+  await expect(page.locator("[data-insufficient-banner]")).toBeHidden();
+
+  // 7. Invalid input: salvage value above variable cost
+  await page.locator("#salvage-value").fill("3.00");
+  await expect(page.locator("#salvage-value")).toHaveAttribute(
+    "aria-invalid",
+    "true",
+  );
+  await expect(page.locator("#error-salvage-value")).toBeVisible();
+  await expect(page.locator('[data-output="verdict-badge"]')).toHaveAttribute(
+    "data-verdict-state",
+    "invalid",
+  );
+
+  const unexpectedRequests = allRequests.filter(
+    (url) => !isPermittedPageRequest(url, pageOrigin),
+  );
+  expect(unexpectedRequests).toEqual([]);
+  expect(interactionRequests).toEqual([]);
+});
+
+test("all four artifact pages remain readable with JavaScript disabled", async ({
   browser,
 }) => {
   const baseUrl = (process.env.SITE_URL || "http://127.0.0.1:8176").replace(
@@ -507,6 +629,17 @@ test("all three artifact pages remain readable with JavaScript disabled", async 
   await expect(page.locator("#workflow-infographic svg")).toBeVisible();
   await expect(page.locator("#implementation-guide")).toBeVisible();
   await expect(page.locator("#evaluation-rubric")).toBeVisible();
+
+  const bakeryRes = await page.goto(
+    `${baseUrl}/artifacts/bakery-demand-forecast`,
+  );
+  expect(bakeryRes.status()).toBe(200);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(
+    "The Bakery:",
+  );
+  await expect(page.locator("#visual-explainers svg")).toHaveCount(2);
+  await expect(page.locator("#methodology")).toBeVisible();
+  await expect(page.locator("#implementation-guide")).toBeVisible();
 
   await context.close();
 });
@@ -556,12 +689,13 @@ test("crawler-style HTTP GET receives initial-HTML social metadata, valid PNG ca
     expect(xDims).toEqual({ width: 1200, height: 675 });
   }
 
-  // Manifest is public and lists all three published artifacts
+  // Manifest is public and lists all four published artifacts
   const manifestRes = await request.get("./artifacts/manifest.json");
   expect(manifestRes.status()).toBe(200);
   const manifest = await manifestRes.json();
   expect(manifest.artifacts.map((a) => a.slug)).toEqual([
     "ai-subscription-roi",
+    "bakery-demand-forecast",
     "model-routing-economics",
     "plumber-service-reports",
   ]);
@@ -570,6 +704,8 @@ test("crawler-style HTTP GET receives initial-HTML social metadata, valid PNG ca
   for (const privatePath of [
     "/artifacts/ai-subscription-roi/artifact.json",
     "/artifacts/ai-subscription-roi/methodology.md",
+    "/artifacts/bakery-demand-forecast/artifact.json",
+    "/artifacts/bakery-demand-forecast/methodology.md",
     "/artifacts/model-routing-economics/artifact.json",
     "/artifacts/model-routing-economics/methodology.md",
     "/artifacts/plumber-service-reports/artifact.json",

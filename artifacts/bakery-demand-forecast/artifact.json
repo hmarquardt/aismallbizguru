@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "slug": "bakery-demand-forecast",
+  "title": "OBOPOA-002: The Bakery — How Much Should We Bake Tomorrow?",
+  "shortTitle": "The Bakery (OBOPOA-002)",
+  "series": "One Business. One Problem. One Automation.",
+  "seriesCode": "OBOPOA-002",
+  "status": "published",
+  "evidenceLevel": "synthetic-test",
+  "evidenceLabel": "Synthetic test · Forecast demo",
+  "category": "Inventory & Demand Planning",
+  "summary": "Interactive bakery demand forecasting and bake-quantity simulator using a 4-week synthetic POS dataset—accounting for stockout-censored sales, unit-margin waste tradeoffs, and why baking more is not always more profitable.",
+  "canonicalPath": "/artifacts/bakery-demand-forecast",
+  "publishedDate": "2026-11-28",
+  "updatedDate": "2026-11-28",
+  "assumptionsSummary": "Uses a 28-day fictional bakery sales dataset, deterministic statistical baselines (not machine learning), and explicit illustrative unit economics. Not measured shop results.",
+  "ctaLabel": "Build a demand planner for your shop",
+  "social": {
+    "ogTitle": "OBOPOA-002: The Bakery — Daily Bake-Quantity Simulator | AI Small Business Guru",
+    "ogDescription": "See why sold-out days hide true demand and why high-cost items often earn more when you bake conservatively. Interactive 4-week synthetic dataset + newsvendor math.",
+    "xTitle": "OBOPOA-002: How much should a bakery bake tomorrow?",
+    "xDescription": "Interactive demand & bake-quantity simulator: stockout-censored POS history, explainable weekday baselines, waste vs. stockout tradeoffs, and a conservative-bake counterexample.",
+    "cardEyebrow": "One Business. One Problem. One Automation. · OBOPOA-002",
+    "cardHeadline": "The Bakery: Daily Bake-Quantity Simulator",
+    "cardSubheadline": "Stockout-censored sales, transparent weekday baselines, and margin-driven bake math—without fake AI forecasts.",
+    "cardMetrics": [
+      { "label": "Evidence state", "value": "Synthetic test · 28 days" },
+      { "label": "Handles", "value": "Stockout-censored sales" },
+      { "label": "Shows", "value": "Waste vs. stockout math" }
+    ],
+    "ogImage": "/artifacts/bakery-demand-forecast/social/og.png",
+    "ogImageAlt": "AI Small Business Guru — OBOPOA-002 The Bakery: interactive daily bake-quantity simulator handling stockout-censored sales and waste vs. stockout economics.",
+    "ogWidth": 1200,
+    "ogHeight": 630,
+    "xImage": "/artifacts/bakery-demand-forecast/social/x.png",
+    "xImageAlt": "AI Small Business Guru — OBOPOA-002 The Bakery demand forecasting and bake-quantity simulator with synthetic 4-week POS data and transparent newsvendor math.",
+    "xWidth": 1200,
+    "xHeight": 675
+  },
+  "publishFiles": [
+    "index.html",
+    "simulator.js",
+    "social/og.png",
+    "social/x.png"
+  ]
+}
