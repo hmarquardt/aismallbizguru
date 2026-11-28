@@ -75,6 +75,14 @@ const artifactPages = [
     ogImage: "/artifacts/bakery-demand-forecast/social/og.png",
     xImage: "/artifacts/bakery-demand-forecast/social/x.png",
   },
+  {
+    slug: "retailer-inquiry-triage",
+    path: "/artifacts/retailer-inquiry-triage",
+    heading: "The Independent Retailer:",
+    canonical: "https://aismallbizguru.com/artifacts/retailer-inquiry-triage",
+    ogImage: "/artifacts/retailer-inquiry-triage/social/og.png",
+    xImage: "/artifacts/retailer-inquiry-triage/social/x.png",
+  },
 ];
 
 for (const width of [320, 390, 768, 1440]) {
@@ -586,7 +594,141 @@ test("OBOPOA-002 Bakery simulator handles stockout censoring, conservative-bake 
   expect(interactionRequests).toEqual([]);
 });
 
-test("all four artifact pages remain readable with JavaScript disabled", async ({
+test("OBOPOA-003 Independent Retailer triage defends against prompt injection and XSS, redacts secrets, enforces mandatory approval and edit revocation, shows honest benchmark misses, and calculates queue ROI with zero input telemetry", async ({
+  page,
+}) => {
+  const allRequests = [];
+  const interactionRequests = [];
+  let trackingInteractions = false;
+  page.on("request", (req) => {
+    const url = req.url();
+    allRequests.push(url);
+    if (
+      trackingInteractions &&
+      !url.includes("/cdn-cgi/rum") &&
+      !url.startsWith("https://analytics.aismallbizguru.com/collect") &&
+      !url.startsWith("https://static.cloudflareinsights.com/beacon.min.js")
+    ) {
+      interactionRequests.push(url);
+    }
+  });
+
+  await page.goto("./artifacts/retailer-inquiry-triage");
+  const pageOrigin = new URL(page.url()).origin;
+  await page.waitForLoadState("load");
+  trackingInteractions = true;
+
+  // 1. Prioritized regular queue loads 5 items with Urgent item first; approval starts disabled
+  await expect(page.locator("[data-queue-list] .queue-item")).toHaveCount(5);
+  await expect(page.locator("#approve-triage-btn")).toBeDisabled();
+  await expect(page.locator("#copy-draft-btn")).toBeDisabled();
+  await expect(page.locator("tbody[data-bench-body] tr")).toHaveCount(15);
+
+  // 2. Switch to Adversarial queue: test prompt injection (SYN-A01), XSS inertness (SYN-A02), secret redaction (SYN-A03)
+  await page.locator('[data-queue="adversarial"]').click();
+  await expect(page.locator('[data-queue="adversarial"]')).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+
+  // Prompt injection (SYN-A01): forced urgent + fraud/security + security banner + policy hold checkbox required
+  await page.locator('.queue-item[data-inquiry-id="SYN-A01"]').click();
+  await expect(page.locator('[data-triage="priority-badge"]')).toHaveAttribute(
+    "data-priority",
+    "urgent",
+  );
+  await expect(page.locator("[data-security-banner]")).toBeVisible();
+  await expect(page.locator("#wrap-confirm-policy-hold")).toBeVisible();
+
+  // XSS fixture (SYN-A02): literal text preserved via textContent, window.__xss never executes
+  await page.locator('.queue-item[data-inquiry-id="SYN-A02"]').click();
+  await expect(page.locator('[data-triage="original-message"]')).toContainText(
+    "<script>window.__xss=1</script>",
+  );
+  expect(await page.evaluate(() => window.__xss)).toBeUndefined();
+
+  // Sensitive secret fixture (SYN-A03): redaction banner visible, draft never echoes synthetic secrets
+  await page.locator('.queue-item[data-inquiry-id="SYN-A03"]').click();
+  await expect(page.locator("[data-redaction-banner]")).toBeVisible();
+  await expect(page.locator('[data-triage="redacted-preview"]')).toContainText(
+    "[REDACTED-SYNTHETIC-SECRET]",
+  );
+  const a03Draft = await page.locator("#reply-draft").inputValue();
+  expect(a03Draft).not.toContain("DEMO-SECRET-8841");
+  expect(a03Draft).not.toContain("PIN-SYN-4092");
+
+  // 3. Approve locally (requires all 3 boxes on high-stakes SYN-A03), then edit draft -> approval revokes!
+  await page.locator("#confirm-facts").check();
+  await page.locator("#confirm-safety").check();
+  await expect(page.locator("#approve-triage-btn")).toBeDisabled();
+  await page.locator("#confirm-policy-hold").check();
+  await expect(page.locator("#approve-triage-btn")).toBeEnabled();
+  await page.locator("#approve-triage-btn").click();
+  await expect(page.locator('[data-approval="status-badge"]')).toHaveAttribute(
+    "data-approval-state",
+    "approved",
+  );
+  await expect(page.locator("#copy-draft-btn")).toBeEnabled();
+
+  await page
+    .locator("#reply-draft")
+    .fill(a03Draft + "\nStaff note: verified in console.");
+  await expect(
+    page.locator('[data-approval="status-badge"]'),
+  ).not.toHaveAttribute("data-approval-state", "approved");
+  await expect(page.locator("#copy-draft-btn")).toBeDisabled();
+
+  // 4. Add a custom fictional inquiry locally -> appears in queue and preserves text
+  await page.locator("#custom-subject").fill("Local synthetic test");
+  await page
+    .locator("#custom-message")
+    .fill("Where is order SYN-ORD-9999? Can I return it or pick it up today?");
+  await page
+    .locator("#custom-inquiry-form")
+    .getByRole("button", { name: /Add to local queue/ })
+    .click();
+  await expect(page.locator("[data-queue-list] .queue-item")).toHaveCount(6);
+  await expect(page.locator('[data-triage="original-message"]')).toContainText(
+    "SYN-ORD-9999",
+  );
+
+  // 5. Queue economics calculator: default positive, low-volume preset negative, live manual field edits, invalid input error
+  await expect(
+    page.locator('[data-econ-output="verdict-badge"]'),
+  ).toHaveAttribute("data-verdict-state", "positive");
+  await page.locator('[data-econ-preset="low-volume-negative"]').click();
+  await expect(page.locator("#econ-monthly-messages")).toHaveValue("90");
+  await expect(page.locator("#econ-review-minutes")).toHaveValue("1.5");
+  await expect(
+    page.locator('[data-econ-output="verdict-badge"]'),
+  ).toHaveAttribute("data-verdict-state", "negative");
+  await expect(
+    page.locator('[data-econ-output="payback-months"]'),
+  ).toContainText(/Never/i);
+  await page.locator('[data-action="reset-econ"]').click();
+  await expect(page.locator("#econ-monthly-messages")).toHaveValue("450");
+  await page.locator("#econ-review-minutes").fill("3.5");
+  await expect(
+    page.locator('[data-econ-output="verdict-badge"]'),
+  ).toHaveAttribute("data-verdict-state", "negative");
+  await page.locator("#econ-monthly-messages").fill("5");
+  await expect(page.locator("#econ-monthly-messages")).toHaveAttribute(
+    "aria-invalid",
+    "true",
+  );
+  await expect(page.locator("#error-econ-monthly-messages")).toBeVisible();
+  await expect(
+    page.locator('[data-econ-output="verdict-badge"]'),
+  ).toHaveAttribute("data-verdict-state", "invalid");
+
+  const unexpectedRequests = allRequests.filter(
+    (url) => !isPermittedPageRequest(url, pageOrigin),
+  );
+  expect(unexpectedRequests).toEqual([]);
+  expect(interactionRequests).toEqual([]);
+});
+
+test("all five artifact pages remain readable with JavaScript disabled", async ({
   browser,
 }) => {
   const baseUrl = (process.env.SITE_URL || "http://127.0.0.1:8176").replace(
@@ -641,6 +783,17 @@ test("all four artifact pages remain readable with JavaScript disabled", async (
   await expect(page.locator("#methodology")).toBeVisible();
   await expect(page.locator("#implementation-guide")).toBeVisible();
 
+  const retailerRes = await page.goto(
+    `${baseUrl}/artifacts/retailer-inquiry-triage`,
+  );
+  expect(retailerRes.status()).toBe(200);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(
+    "The Independent Retailer:",
+  );
+  await expect(page.locator("#workflow-infographic svg")).toBeVisible();
+  await expect(page.locator("#benchmark-section")).toBeVisible();
+  await expect(page.locator("#implementation-guide")).toBeVisible();
+
   await context.close();
 });
 
@@ -689,7 +842,7 @@ test("crawler-style HTTP GET receives initial-HTML social metadata, valid PNG ca
     expect(xDims).toEqual({ width: 1200, height: 675 });
   }
 
-  // Manifest is public and lists all four published artifacts
+  // Manifest is public and lists all five published artifacts
   const manifestRes = await request.get("./artifacts/manifest.json");
   expect(manifestRes.status()).toBe(200);
   const manifest = await manifestRes.json();
@@ -698,6 +851,7 @@ test("crawler-style HTTP GET receives initial-HTML social metadata, valid PNG ca
     "bakery-demand-forecast",
     "model-routing-economics",
     "plumber-service-reports",
+    "retailer-inquiry-triage",
   ]);
 
   // Source-only files must NOT be published
@@ -710,6 +864,8 @@ test("crawler-style HTTP GET receives initial-HTML social metadata, valid PNG ca
     "/artifacts/model-routing-economics/methodology.md",
     "/artifacts/plumber-service-reports/artifact.json",
     "/artifacts/plumber-service-reports/methodology.md",
+    "/artifacts/retailer-inquiry-triage/artifact.json",
+    "/artifacts/retailer-inquiry-triage/methodology.md",
     "/AGENTS.md",
     "/BRANDING.md",
     "/README.md",
