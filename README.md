@@ -7,22 +7,28 @@ automation, and AI, with client ownership from the start.
 
 - `index.html`, `styles.css`, `site.js`: content, responsive design, mobile navigation.
 - `contact.html`, `contact.css`, `contact.js`: project inquiry form and its client-side states.
+- `artifacts/`, `scripts/artifacts-lib.mjs`, `scripts/render-social-cards.mjs`, `docs/artifacts.md`: public Artifact Library (`/artifacts`), validated metadata/allowlist, interactive calculators, and deterministic OG/X PNG card renderer.
 - `favicon.svg`, `robots.txt`, `sitemap.xml`, `404.html`: public supporting assets.
-- `scripts/build.mjs`: copies only approved public files to `dist/`, adding a
+- `scripts/build.mjs`: copies only approved public files (core allowlist plus validated published artifact allowlist) to `dist/`, adding a
   `version.json` containing the source commit SHA. Documentation, archived designs,
-  tests, and development files are never published.
+  drafts, source metadata (`artifact.json`, `methodology.md`), tests, and development files are never published.
 - `wrangler.json`, `site-worker.mjs`: isolated Cloudflare hosting and canonical redirect.
 - `tests/`, `scripts/check.mjs`: browser, accessibility, HTML, links, metadata,
-  deployment configuration, and common secret-pattern checks.
+  artifact schema/allowlist, formula, deployment configuration, and common secret-pattern checks.
 
 ```sh
 npm ci
 npx playwright install chromium
+npm run render:cards      # regenerate branded 1200x630 OG and 1200x675 X PNGs
+npm run artifacts:manifest # sync artifacts/manifest.json from artifacts/*/artifact.json
 npm run check
 npm run build
 npm test
 npm run preview
 ```
+
+See [docs/artifacts.md](docs/artifacts.md) for the repeatable process to add,
+validate, render social cards for, and test future artifacts.
 
 Open http://localhost:8000. Node 24 and Python 3 are needed for development;
 production has no runtime npm dependencies, backend, tracking, database, or auth.

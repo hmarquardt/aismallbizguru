@@ -1,9 +1,9 @@
 import { mkdir, copyFile, writeFile, rm } from "node:fs/promises";
 import { dirname } from "node:path";
 import { execFileSync } from "node:child_process";
-await rm("dist", { recursive: true, force: true });
-await mkdir("dist", { recursive: true });
-for (const file of [
+import { getPublishedArtifactAllowlist } from "./artifacts-lib.mjs";
+
+const CORE_FILES = [
   "index.html",
   "getting-started.html",
   "contact.html",
@@ -27,7 +27,14 @@ for (const file of [
   "robots.txt",
   "sitemap.xml",
   "404.html",
-]) {
+];
+
+const { files: artifactFiles } = getPublishedArtifactAllowlist(process.cwd());
+const publishFiles = [...CORE_FILES, ...artifactFiles];
+
+await rm("dist", { recursive: true, force: true });
+await mkdir("dist", { recursive: true });
+for (const file of publishFiles) {
   await mkdir(dirname(`dist/${file}`), { recursive: true });
   await copyFile(file, `dist/${file}`);
 }
