@@ -19,6 +19,8 @@ const ff = readFileSync("work/fruiting-forecast.html", "utf8");
 const artifactsIndex = readFileSync("artifacts/index.html", "utf8");
 const roiPage = readFileSync("artifacts/ai-subscription-roi/index.html", "utf8");
 const roiJs = readFileSync("artifacts/ai-subscription-roi/calculator.js", "utf8");
+const routingPage = readFileSync("artifacts/model-routing-economics/index.html", "utf8");
+const routingJs = readFileSync("artifacts/model-routing-economics/calculator.js", "utf8");
 const worker = readFileSync("site-worker.mjs", "utf8");
 const build = readFileSync("scripts/build.mjs", "utf8");
 const analyticsJs = readFileSync("analytics.js", "utf8");
@@ -332,6 +334,16 @@ assert(roiPage.includes("Illustrative numbers only"), "ROI page must clearly lab
 assert(
   !/\bfetch\s*\(|XMLHttpRequest|sendBeacon|document\.cookie|localStorage|sessionStorage|navigator\.credentials/.test(roiJs),
   "ROI calculator must not perform network requests or store user data",
+);
+assert(
+  loadedArtifacts.some((item) => item.slug === "model-routing-economics" && item.status === "published"),
+  "Expected model-routing-economics to be published in artifacts/",
+);
+assert(routingPage.includes("Evidence: Concept"), "Model routing page must visibly display its evidence state");
+assert(routingPage.includes("Illustrative numbers only"), "Model routing page must clearly label default figures as illustrative");
+assert(
+  !/\bfetch\s*\(|XMLHttpRequest|sendBeacon|document\.cookie|localStorage|sessionStorage|navigator\.credentials|innerHTML/.test(routingJs),
+  "Model routing calculator must not perform network requests, store user data, or use innerHTML",
 );
 
 // The portfolio publishes two live products with self-hosted assets.

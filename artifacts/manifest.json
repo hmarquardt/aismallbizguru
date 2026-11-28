@@ -33,6 +33,32 @@
         "xWidth": 1200,
         "xHeight": 675
       }
+    },
+    {
+      "slug": "model-routing-economics",
+      "title": "Model Routing Economics Calculator",
+      "shortTitle": "Model Routing Economics",
+      "series": "Decision Tools",
+      "seriesCode": "TOOL-002",
+      "category": "AI Architecture & Cost",
+      "evidenceLevel": "concept",
+      "evidenceLabel": "Concept · Illustrative model",
+      "summary": "Compare premium-model-only execution against cheap-first routing with escalation—accounting for retries, external verification vs. self-grading blind spots, error rates, and human cleanup cost.",
+      "canonicalPath": "/artifacts/model-routing-economics",
+      "canonicalUrl": "https://aismallbizguru.com/artifacts/model-routing-economics",
+      "publishedDate": "2026-11-28",
+      "updatedDate": "2026-11-28",
+      "assumptionsSummary": "All default call prices, escalation rates, and error rates are provider-agnostic illustrative examples—not measured vendor benchmarks. Cheap-first routing never guarantees equivalent output quality.",
+      "social": {
+        "ogImage": "https://aismallbizguru.com/artifacts/model-routing-economics/social/og.png",
+        "ogImageAlt": "AI Small Business Guru — Model Routing Economics: compare premium-only vs. cheap-first AI routing with escalation, verifier vs. self-grading error rates, and cost per correctly completed task.",
+        "ogWidth": 1200,
+        "ogHeight": 630,
+        "xImage": "https://aismallbizguru.com/artifacts/model-routing-economics/social/x.png",
+        "xImageAlt": "AI Small Business Guru — Model Routing Economics calculator showing when cheap-first AI routing wins and when error cleanup makes premium-only cheaper.",
+        "xWidth": 1200,
+        "xHeight": 675
+      }
     }
   ]
 }

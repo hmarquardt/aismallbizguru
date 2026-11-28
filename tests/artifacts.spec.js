@@ -13,6 +13,27 @@ function parsePngDimensions(buffer) {
   };
 }
 
+function isPermittedPageRequest(url, pageOrigin) {
+  const parsed = new URL(url);
+  if (parsed.origin === pageOrigin) return true;
+  if (
+    parsed.origin === "https://analytics.aismallbizguru.com" &&
+    parsed.pathname === "/collect"
+  ) {
+    return true;
+  }
+  const isLiveCustomDomain =
+    Boolean(process.env.SITE_URL) && pageOrigin === "https://aismallbizguru.com";
+  if (
+    isLiveCustomDomain &&
+    parsed.origin === "https://static.cloudflareinsights.com" &&
+    parsed.pathname.startsWith("/beacon.min.js")
+  ) {
+    return true;
+  }
+  return false;
+}
+
 const artifactPages = [
   {
     slug: "artifacts-index",
@@ -29,6 +50,14 @@ const artifactPages = [
     canonical: "https://aismallbizguru.com/artifacts/ai-subscription-roi",
     ogImage: "/artifacts/ai-subscription-roi/social/og.png",
     xImage: "/artifacts/ai-subscription-roi/social/x.png",
+  },
+  {
+    slug: "model-routing-economics",
+    path: "/artifacts/model-routing-economics",
+    heading: "Model Routing",
+    canonical: "https://aismallbizguru.com/artifacts/model-routing-economics",
+    ogImage: "/artifacts/model-routing-economics/social/og.png",
+    xImage: "/artifacts/model-routing-economics/social/x.png",
   },
 ];
 
@@ -56,13 +85,26 @@ for (const width of [320, 390, 768, 1440]) {
         ),
       ).toBe(true);
 
-      const brokenImages = await page
-        .locator("main img")
-        .evaluateAll((images) =>
-          images
-            .filter((img) => !img.complete || img.naturalWidth === 0)
-            .map((img) => img.getAttribute("src")),
+      const pendingImages = () =>
+        page
+          .locator("main img")
+          .evaluateAll((images) =>
+            images
+              .filter((img) => !img.complete || img.naturalWidth === 0)
+              .map((img) => img.getAttribute("src")),
+          );
+      let brokenImages = await pendingImages();
+      if (brokenImages.length) {
+        await page.evaluate(() =>
+          window.scrollTo(0, document.body.scrollHeight),
         );
+        await page.waitForFunction(() =>
+          [...document.images].every(
+            (img) => img.complete && img.naturalWidth > 0,
+          ),
+        );
+        brokenImages = await pendingImages();
+      }
       expect(brokenImages).toEqual([]);
 
       const accessibility = await new AxeBuilder({ page })
@@ -79,7 +121,7 @@ for (const width of [320, 390, 768, 1440]) {
   });
 }
 
-test("homepage links cleanly to /artifacts, the ROI calculator, and /contact", async ({
+test("homepage links cleanly to /artifacts, both calculators, and /contact", async ({
   page,
 }) => {
   await page.goto("./");
@@ -88,27 +130,47 @@ test("homepage links cleanly to /artifacts, the ROI calculator, and /contact", a
     .getByRole("link", { name: "Artifacts" })
     .click();
   await expect(page).toHaveURL(/\/artifacts$/);
-  await page.getByRole("link", { name: /Open calculator/ }).click();
+  await page
+    .locator('[data-artifact-slug="ai-subscription-roi"]')
+    .getByRole("link", { name: /Open calculator/ })
+    .click();
   await expect(page).toHaveURL(/\/artifacts\/ai-subscription-roi$/);
-  await page.getByRole("link", { name: /Talk through an AI workflow/ }).click();
+  await page.getByRole("link", { name: /All artifacts/ }).click();
+  await expect(page).toHaveURL(/\/artifacts$/);
+  await page
+    .locator('[data-artifact-slug="model-routing-economics"]')
+    .getByRole("link", { name: /Open calculator/ })
+    .click();
+  await expect(page).toHaveURL(/\/artifacts\/model-routing-economics$/);
+  await page
+    .getByRole("link", { name: /Review an AI workflow architecture/ })
+    .click();
   await expect(page).toHaveURL(/\/contact$/);
 });
 
-test("ROI calculator updates dynamically, supports presets, validates errors, and makes no extra network calls", async ({
+test("ROI calculator updates dynamically, supports presets, validates errors, and sends zero input telemetry", async ({
   page,
 }) => {
-  const unexpectedRequests = [];
+  const allRequests = [];
+  const interactionRequests = [];
+  let trackingInteractions = false;
   page.on("request", (req) => {
     const url = req.url();
+    allRequests.push(url);
     if (
-      !url.startsWith("http://127.0.0.1:8176") &&
-      !url.startsWith("https://analytics.aismallbizguru.com")
+      trackingInteractions &&
+      !url.includes("/cdn-cgi/rum") &&
+      !url.startsWith("https://analytics.aismallbizguru.com/collect") &&
+      !url.startsWith("https://static.cloudflareinsights.com/beacon.min.js")
     ) {
-      unexpectedRequests.push(url);
+      interactionRequests.push(url);
     }
   });
 
   await page.goto("./artifacts/ai-subscription-roi");
+  const pageOrigin = new URL(page.url()).origin;
+  await page.waitForLoadState("load");
+  trackingInteractions = true;
 
   // Default illustrative values
   await expect(page.locator('[data-output="verdict-badge"]')).toHaveText(
@@ -164,7 +226,7 @@ test("ROI calculator updates dynamically, supports presets, validates errors, an
   );
 
   // Invalid input handling: hourlyValue = 0
-  await page.getByLabel(/Hourly value of time/).fill("0");
+  await form.getByLabel(/Hourly value of time/).fill("0");
   await expect(page.locator("#hourly-value")).toHaveAttribute(
     "aria-invalid",
     "true",
@@ -175,18 +237,120 @@ test("ROI calculator updates dynamically, supports presets, validates errors, an
     "invalid",
   );
 
+  const unexpectedRequests = allRequests.filter(
+    (url) => !isPermittedPageRequest(url, pageOrigin),
+  );
   expect(unexpectedRequests).toEqual([]);
+  expect(interactionRequests).toEqual([]);
 });
 
-test("ROI page remains readable with JavaScript disabled", async ({
+test("Model Routing calculator contrasts external verification vs. self-grading, supports presets, validates errors, and sends zero input telemetry", async ({
+  page,
+}) => {
+  const allRequests = [];
+  const interactionRequests = [];
+  let trackingInteractions = false;
+  page.on("request", (req) => {
+    const url = req.url();
+    allRequests.push(url);
+    if (
+      trackingInteractions &&
+      !url.includes("/cdn-cgi/rum") &&
+      !url.startsWith("https://analytics.aismallbizguru.com/collect") &&
+      !url.startsWith("https://static.cloudflareinsights.com/beacon.min.js")
+    ) {
+      interactionRequests.push(url);
+    }
+  });
+
+  await page.goto("./artifacts/model-routing-economics");
+  const pageOrigin = new URL(page.url()).origin;
+  await page.waitForLoadState("load");
+  trackingInteractions = true;
+
+  // Default illustrative values (external verifier wins)
+  await expect(page.locator('[data-output="verdict-badge"]')).toHaveAttribute(
+    "data-verdict-state",
+    "positive",
+  );
+  await expect(page.locator('[data-output="premium-total-cost"]')).toHaveText(
+    "$1,106.00",
+  );
+  await expect(page.locator('[data-output="routed-total-cost"]')).toHaveText(
+    "$1,048.20",
+  );
+  await expect(page.locator("[data-trap-banner]")).toBeHidden();
+  await expect(page.locator("[data-sensitivity-body] tr")).toHaveCount(5);
+
+  // Flip evaluation mode to self-grading -> token-savings trap flips routing negative!
+  await page.getByLabel(/Cheap model self-grades/).check();
+  await expect(page.locator("#field-self-eval-penalty")).toBeVisible();
+  await expect(page.locator("#field-verifier-cost")).toBeHidden();
+  await expect(page.locator('[data-output="verdict-badge"]')).toHaveAttribute(
+    "data-verdict-state",
+    "negative",
+  );
+  await expect(page.locator("[data-trap-banner]")).toBeVisible();
+
+  // Switch through presets: routing wins vs high escalation overhead
+  const winBtn = page.getByRole("button", { name: /Verified invoice extraction/ });
+  await winBtn.click();
+  await expect(winBtn).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator('[data-output="verdict-badge"]')).toHaveAttribute(
+    "data-verdict-state",
+    "positive",
+  );
+  await expect(page.locator("[data-trap-banner]")).toBeHidden();
+
+  const complexBtn = page.getByRole("button", { name: /65% escalation/ });
+  await complexBtn.click();
+  await expect(complexBtn).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator('[data-output="verdict-badge"]')).toHaveAttribute(
+    "data-verdict-state",
+    "negative",
+  );
+
+  // Reset via keyboard Enter
+  const resetBtn = page.getByRole("button", { name: "Reset defaults" });
+  await resetBtn.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#monthly-tasks")).toHaveValue("10000");
+  await expect(page.locator('[data-output="verdict-badge"]')).toHaveAttribute(
+    "data-verdict-state",
+    "positive",
+  );
+
+  // Invalid input handling: fractional monthly tasks
+  await page.locator("#monthly-tasks").fill("10.5");
+  await expect(page.locator("#monthly-tasks")).toHaveAttribute(
+    "aria-invalid",
+    "true",
+  );
+  await expect(page.locator("#error-monthly-tasks")).toBeVisible();
+  await expect(page.locator('[data-output="verdict-badge"]')).toHaveAttribute(
+    "data-verdict-state",
+    "invalid",
+  );
+
+  const unexpectedRequests = allRequests.filter(
+    (url) => !isPermittedPageRequest(url, pageOrigin),
+  );
+  expect(unexpectedRequests).toEqual([]);
+  expect(interactionRequests).toEqual([]);
+});
+
+test("both artifact pages remain readable with JavaScript disabled", async ({
   browser,
 }) => {
+  const baseUrl = (process.env.SITE_URL || "http://127.0.0.1:8176").replace(
+    /\/$/,
+    "",
+  );
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
-  const response = await page.goto(
-    `${process.env.SITE_URL || "http://127.0.0.1:8176"}/artifacts/ai-subscription-roi`,
-  );
-  expect(response.status()).toBe(200);
+
+  const roiRes = await page.goto(`${baseUrl}/artifacts/ai-subscription-roi`);
+  expect(roiRes.status()).toBe(200);
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
     "ROI Calculator",
   );
@@ -194,6 +358,20 @@ test("ROI page remains readable with JavaScript disabled", async ({
     "$2,350",
   );
   await expect(page.locator("#methodology")).toBeVisible();
+
+  const routingRes = await page.goto(
+    `${baseUrl}/artifacts/model-routing-economics`,
+  );
+  expect(routingRes.status()).toBe(200);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(
+    "Model Routing",
+  );
+  await expect(page.locator('[data-output="premium-total-cost"]')).toHaveText(
+    "$1,106.00",
+  );
+  await expect(page.locator("#infographic svg")).toBeVisible();
+  await expect(page.locator("#methodology")).toBeVisible();
+
   await context.close();
 });
 
@@ -242,16 +420,21 @@ test("crawler-style HTTP GET receives initial-HTML social metadata, valid PNG ca
     expect(xDims).toEqual({ width: 1200, height: 675 });
   }
 
-  // Manifest is public and valid JSON
+  // Manifest is public and lists both published artifacts
   const manifestRes = await request.get("./artifacts/manifest.json");
   expect(manifestRes.status()).toBe(200);
   const manifest = await manifestRes.json();
-  expect(manifest.artifacts.map((a) => a.slug)).toContain("ai-subscription-roi");
+  expect(manifest.artifacts.map((a) => a.slug)).toEqual([
+    "ai-subscription-roi",
+    "model-routing-economics",
+  ]);
 
   // Source-only files must NOT be published
   for (const privatePath of [
     "/artifacts/ai-subscription-roi/artifact.json",
     "/artifacts/ai-subscription-roi/methodology.md",
+    "/artifacts/model-routing-economics/artifact.json",
+    "/artifacts/model-routing-economics/methodology.md",
     "/AGENTS.md",
     "/BRANDING.md",
     "/README.md",
