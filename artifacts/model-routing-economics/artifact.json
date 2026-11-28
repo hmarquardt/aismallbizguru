@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "slug": "model-routing-economics",
+  "title": "Model Routing Economics Calculator",
+  "shortTitle": "Model Routing Economics",
+  "series": "Decision Tools",
+  "seriesCode": "TOOL-002",
+  "status": "published",
+  "evidenceLevel": "concept",
+  "evidenceLabel": "Concept · Illustrative model",
+  "category": "AI Architecture & Cost",
+  "summary": "Compare premium-model-only execution against cheap-first routing with escalation—accounting for retries, external verification vs. self-grading blind spots, error rates, and human cleanup cost.",
+  "canonicalPath": "/artifacts/model-routing-economics",
+  "publishedDate": "2026-11-28",
+  "updatedDate": "2026-11-28",
+  "assumptionsSummary": "All default call prices, escalation rates, and error rates are provider-agnostic illustrative examples—not measured vendor benchmarks. Cheap-first routing never guarantees equivalent output quality.",
+  "ctaLabel": "Review an AI workflow architecture",
+  "social": {
+    "ogTitle": "Model Routing Economics Calculator | AI Small Business Guru",
+    "ogDescription": "Compare premium-only vs. cheap-first AI routing with escalation, retries, external checks vs. self-grading blind spots, and cost per correctly completed task.",
+    "xTitle": "When cheap-first AI routing actually costs more",
+    "xDescription": "Interactive calculator comparing premium-only vs. cheap-first + escalation across API spend, retries, silent errors, and human rework cost.",
+    "cardEyebrow": "Artifact Library · TOOL-002",
+    "cardHeadline": "Model Routing Economics",
+    "cardSubheadline": "Compare premium-only vs. cheap-first + escalation using cost per correctly completed task—not raw token prices.",
+    "cardMetrics": [
+      { "label": "Evidence state", "value": "Concept · Illustrative" },
+      { "label": "Distinguishes", "value": "Verifier vs. self-grading" },
+      { "label": "Measures", "value": "Cost per correct task" }
+    ],
+    "ogImage": "/artifacts/model-routing-economics/social/og.png",
+    "ogImageAlt": "AI Small Business Guru — Model Routing Economics: compare premium-only vs. cheap-first AI routing with escalation, verifier vs. self-grading error rates, and cost per correctly completed task.",
+    "ogWidth": 1200,
+    "ogHeight": 630,
+    "xImage": "/artifacts/model-routing-economics/social/x.png",
+    "xImageAlt": "AI Small Business Guru — Model Routing Economics calculator showing when cheap-first AI routing wins and when error cleanup makes premium-only cheaper.",
+    "xWidth": 1200,
+    "xHeight": 675
+  },
+  "publishFiles": [
+    "index.html",
+    "calculator.js",
+    "social/og.png",
+    "social/x.png"
+  ]
+}

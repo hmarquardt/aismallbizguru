@@ -250,11 +250,14 @@ country. Failures are silent and cannot block navigation or the contact form.
 | `contact_submit` | event | `category` | `contact.js`, only after `{ok:true}` from `/api/contact` |
 
 Page views cover overall traffic and all popular pages, including the portfolio
-index and both case studies; no redundant custom event repeats them. Contact
+index, case studies, and Artifact Library; no redundant custom event repeats them. Contact
 submissions are counted only on the endpoint's confirmed success, once per
 inquiry; failed, blocked, rate-limited, and Turnstile-rejected submissions never
-produce the event. No names, email addresses, message content, credentials, or
-precise location are sent.
+produce the event. No names, email addresses, message content, calculator inputs, credentials, or
+precise location are sent. On the live `aismallbizguru.com` custom domain, Cloudflare's
+zone-level Web Analytics also injects its edge performance beacon (`static.cloudflareinsights.com/beacon.min.js`
+reporting to `/cdn-cgi/rum`); this is edge-injected (not in repository HTML) and never reads form
+or calculator inputs.
 
 Verify production telemetry (reads the same table the dashboard reads):
 
