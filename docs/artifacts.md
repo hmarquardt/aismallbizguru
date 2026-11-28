@@ -72,11 +72,15 @@ display it prominently in its initial HTML:
    npm run artifacts:manifest
    ```
 7. **Register discovery & validation:**
-   - Add a catalog card in `artifacts/index.html` (and add the item to its
-     JSON-LD `ItemList`).
+   - Add a catalog card (`<article class="artifact-card" data-artifact-slug="<slug>">`) in
+     `artifacts/index.html` with a canonical link `href="/artifacts/<slug>"` and add the item
+     to its JSON-LD `ItemList` with sequential `position`.
    - Add `https://aismallbizguru.com/artifacts/<slug>` to `sitemap.xml`.
    - Add `artifacts/<slug>/index.html` to the `html-validate` list in
      `package.json`.
+   - `npm run check` automatically verifies that every `status: "published"` artifact
+     appears **exactly once** across the catalog cards, catalog JSON-LD, and `sitemap.xml`,
+     and that `draft`/`archived` artifacts never appear in public discovery.
    - Add unit tests for any calculation/workflow logic and Playwright E2E checks.
 8. **Verify everything locally before opening a PR:**
    ```sh

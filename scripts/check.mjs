@@ -5,6 +5,7 @@ import {
   CATALOG_SOCIAL,
   syncManifest,
   getPublishedArtifactAllowlist,
+  validatePublicDiscoveryConsistency,
 } from "./artifacts-lib.mjs";
 
 const html = readFileSync("index.html", "utf8");
@@ -233,6 +234,16 @@ assert(
   !artifactAllowlist.some((file) => file.endsWith("artifact.json") || file.endsWith(".md")),
   "Source-only artifact metadata and markdown must not enter the build allowlist",
 );
+const discoveryErrors = validatePublicDiscoveryConsistency({
+  artifacts: loadedArtifacts,
+  catalogHtml: artifactsIndex,
+  sitemapXml: sitemap,
+});
+assert.deepEqual(
+  discoveryErrors,
+  [],
+  `Artifact discovery inconsistency:\n- ${discoveryErrors.join("\n- ")}`,
+);
 
 function assertSocialMeta(file, page, expected) {
   assert.equal((page.match(/<h1\b/g) || []).length, 1, `${file} must have exactly one h1`);
@@ -285,20 +296,31 @@ assertSocialMeta("artifacts/index.html", artifactsIndex, {
 });
 assert(artifactsIndex.includes('href="/artifacts/ai-subscription-roi"'));
 
-const roiMeta = loadedArtifacts.find((item) => item.slug === "ai-subscription-roi");
-assertSocialMeta("artifacts/ai-subscription-roi/index.html", roiPage, {
-  canonical: `${SITE_ORIGIN}${roiMeta.canonicalPath}`,
-  ogTitle: roiMeta.social.ogTitle,
-  ogDescription: roiMeta.social.ogDescription,
-  ogImage: `${SITE_ORIGIN}${roiMeta.social.ogImage}`,
-  ogWidth: roiMeta.social.ogWidth,
-  ogHeight: roiMeta.social.ogHeight,
-  ogImageAlt: roiMeta.social.ogImageAlt,
-  xTitle: roiMeta.social.xTitle,
-  xDescription: roiMeta.social.xDescription,
-  xImage: `${SITE_ORIGIN}${roiMeta.social.xImage}`,
-  xImageAlt: roiMeta.social.xImageAlt,
-});
+for (const artifact of loadedArtifacts) {
+  if (artifact.status !== "published") continue;
+  const pagePath = `artifacts/${artifact.slug}/index.html`;
+  const pageHtml = readFileSync(pagePath, "utf8");
+  const pageVersion = pageHtml.match(versionPattern);
+  assert(pageVersion, `${pagePath} deploy version is missing`);
+  assert.equal(homeVersion[1], pageVersion[1], `${pagePath} deploy version must match`);
+  assert(
+    pageHtml.includes('src="/analytics.js"') || pageHtml.includes('src="./analytics.js"'),
+    `${pagePath} must load the analytics client`,
+  );
+  assertSocialMeta(pagePath, pageHtml, {
+    canonical: `${SITE_ORIGIN}${artifact.canonicalPath}`,
+    ogTitle: artifact.social.ogTitle,
+    ogDescription: artifact.social.ogDescription,
+    ogImage: `${SITE_ORIGIN}${artifact.social.ogImage}`,
+    ogWidth: artifact.social.ogWidth,
+    ogHeight: artifact.social.ogHeight,
+    ogImageAlt: artifact.social.ogImageAlt,
+    xTitle: artifact.social.xTitle,
+    xDescription: artifact.social.xDescription,
+    xImage: `${SITE_ORIGIN}${artifact.social.xImage}`,
+    xImageAlt: artifact.social.xImageAlt,
+  });
+}
 assert(roiPage.includes("Evidence: Concept"), "ROI page must visibly display its evidence state");
 assert(roiPage.includes("Illustrative numbers only"), "ROI page must clearly label default figures as illustrative");
 assert(

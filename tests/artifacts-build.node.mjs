@@ -15,6 +15,8 @@ import {
   loadArtifacts,
   buildManifestObject,
   getPublishedArtifactAllowlist,
+  validatePublicDiscoveryConsistency,
+  SITE_ORIGIN,
 } from "../scripts/artifacts-lib.mjs";
 
 function makeMinimalPng(width, height) {
@@ -226,3 +228,450 @@ test("symlinks and invalid PNG dimensions are rejected", () => {
     rmSync(tmp, { recursive: true, force: true });
   }
 });
+
+const SITE = SITE_ORIGIN;
+const CATALOG_URL = `${SITE}/artifacts`;
+
+function discoveryArtifact(slug, status = "published") {
+  return { slug, status, canonicalPath: `/artifacts/${slug}` };
+}
+
+function artifactUrl(slug) {
+  return `${SITE}/artifacts/${slug}`;
+}
+
+function catalogCard(slug, { dataArtifactSlug = true, href = `/artifacts/${slug}` } = {}) {
+  const slugAttr = dataArtifactSlug ? ` data-artifact-slug="${slug}"` : "";
+  const link = href === null ? "" : `<a href="${href}">Open artifact</a>`;
+  return `<article class="artifact-card"${slugAttr}><h3>${slug}</h3>${link}</article>`;
+}
+
+function listItem(url, position = 1) {
+  return { "@type": "ListItem", position, url };
+}
+
+function buildCatalogHtml({
+  cards = [],
+  itemListElement = [],
+  includeJsonLd = true,
+  jsonLdBody = null,
+  extraHtml = "",
+} = {}) {
+  const jsonLd = includeJsonLd
+    ? `<script type="application/ld+json">${
+        jsonLdBody ??
+        JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "CollectionPage",
+          mainEntity: { "@type": "ItemList", itemListElement },
+        })
+      }</script>`
+    : "";
+  return [
+    "<!doctype html>",
+    '<html lang="en">',
+    `<head><title>Artifact Library</title>${jsonLd}</head>`,
+    "<body>",
+    "<main>",
+    ...cards,
+    extraHtml,
+    "</main>",
+    "</body>",
+    "</html>",
+  ].join("\n");
+}
+
+function sitemapFromLocs(locs) {
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ...locs.map((loc) => `  <url><loc>${loc}</loc></url>`),
+    "</urlset>",
+    "",
+  ].join("\n");
+}
+
+function buildSitemap(slugs, { catalogLocs = [CATALOG_URL], extraLocs = [] } = {}) {
+  return sitemapFromLocs([...catalogLocs, ...slugs.map(artifactUrl), ...extraLocs]);
+}
+
+function validDiscoveryFixture() {
+  return {
+    artifacts: [
+      discoveryArtifact("sample-tool", "published"),
+      discoveryArtifact("unreleased-draft", "draft"),
+      discoveryArtifact("retired-tool", "archived"),
+    ],
+    catalogHtml: buildCatalogHtml({
+      cards: [catalogCard("sample-tool")],
+      itemListElement: [listItem(artifactUrl("sample-tool"), 1)],
+    }),
+    sitemapXml: buildSitemap(["sample-tool"]),
+  };
+}
+
+test("validatePublicDiscoveryConsistency accepts one published artifact alongside draft and archived artifacts", () => {
+  const fixture = validDiscoveryFixture();
+
+  assert.deepEqual(validatePublicDiscoveryConsistency(fixture), []);
+
+  // The fixture only exposes the published artifact on public surfaces.
+  assert.ok(!fixture.catalogHtml.includes("unreleased-draft"));
+  assert.ok(!fixture.catalogHtml.includes("retired-tool"));
+  assert.ok(!fixture.sitemapXml.includes("unreleased-draft"));
+  assert.ok(!fixture.sitemapXml.includes("retired-tool"));
+});
+
+test("validatePublicDiscoveryConsistency honors an explicit siteOrigin", () => {
+  const origin = "https://staging.example.com";
+  const errors = validatePublicDiscoveryConsistency({
+    artifacts: [discoveryArtifact("sample-tool", "published")],
+    catalogHtml: buildCatalogHtml({
+      cards: [catalogCard("sample-tool")],
+      itemListElement: [listItem(`${origin}/artifacts/sample-tool`, 1)],
+    }),
+    sitemapXml: sitemapFromLocs([`${origin}/artifacts`, `${origin}/artifacts/sample-tool`]),
+    siteOrigin: origin,
+  });
+
+  assert.deepEqual(errors, []);
+});
+
+
+test("validatePublicDiscoveryConsistency reports a published artifact missing from cards, JSON-LD, or sitemap", () => {
+  const { artifacts } = validDiscoveryFixture();
+  const publishedCard = catalogCard("sample-tool");
+  const publishedItem = listItem(artifactUrl("sample-tool"), 1);
+
+  assert.deepEqual(
+    validatePublicDiscoveryConsistency({
+      artifacts,
+      catalogHtml: buildCatalogHtml({ cards: [], itemListElement: [publishedItem] }),
+      sitemapXml: buildSitemap(["sample-tool"]),
+    }),
+    ['Published artifact "sample-tool" is missing from catalog cards'],
+  );
+
+  assert.deepEqual(
+    validatePublicDiscoveryConsistency({
+      artifacts,
+      catalogHtml: buildCatalogHtml({ cards: [publishedCard], itemListElement: [] }),
+      sitemapXml: buildSitemap(["sample-tool"]),
+    }),
+    [
+      "Catalog JSON-LD item positions [] must be sequential [1]",
+      `Published artifact "sample-tool" is missing from catalog JSON-LD (${artifactUrl("sample-tool")})`,
+    ],
+  );
+
+  assert.deepEqual(
+    validatePublicDiscoveryConsistency({
+      artifacts,
+      catalogHtml: buildCatalogHtml({ cards: [publishedCard], includeJsonLd: false }),
+      sitemapXml: buildSitemap(["sample-tool"]),
+    }),
+    ["Catalog HTML is missing JSON-LD structured data"],
+  );
+
+  assert.deepEqual(
+    validatePublicDiscoveryConsistency({
+      artifacts,
+      catalogHtml: buildCatalogHtml({
+        cards: [publishedCard],
+        itemListElement: [publishedItem],
+      }),
+      sitemapXml: buildSitemap([]),
+    }),
+    [`Published artifact "sample-tool" is missing from sitemap.xml (${artifactUrl("sample-tool")})`],
+  );
+});
+
+test("validatePublicDiscoveryConsistency detects duplicated published entries", () => {
+  const { artifacts } = validDiscoveryFixture();
+  const publishedCard = catalogCard("sample-tool");
+  const publishedItem = listItem(artifactUrl("sample-tool"), 1);
+
+  assert.deepEqual(
+    validatePublicDiscoveryConsistency({
+      artifacts,
+      catalogHtml: buildCatalogHtml({
+        cards: [publishedCard, publishedCard],
+        itemListElement: [publishedItem],
+      }),
+      sitemapXml: buildSitemap(["sample-tool"]),
+    }),
+    ['Published artifact "sample-tool" appears 2 times in catalog cards (expected 1)'],
+  );
+
+  assert.deepEqual(
+    validatePublicDiscoveryConsistency({
+      artifacts,
+      catalogHtml: buildCatalogHtml({
+        cards: [publishedCard],
+        itemListElement: [publishedItem, listItem(artifactUrl("sample-tool"), 2)],
+      }),
+      sitemapXml: buildSitemap(["sample-tool"]),
+    }),
+    [
+      "Catalog JSON-LD item positions [1,2] must be sequential [1]",
+      'Published artifact "sample-tool" appears 2 times in catalog JSON-LD (expected 1)',
+    ],
+  );
+
+  assert.deepEqual(
+    validatePublicDiscoveryConsistency({
+      artifacts,
+      catalogHtml: buildCatalogHtml({
+        cards: [publishedCard],
+        itemListElement: [publishedItem],
+      }),
+      sitemapXml: buildSitemap(["sample-tool"], { extraLocs: [artifactUrl("sample-tool")] }),
+    }),
+    ['Published artifact "sample-tool" appears 2 times in sitemap.xml (expected 1)'],
+  );
+});
+
+
+test("validatePublicDiscoveryConsistency rejects draft and archived artifacts on every public surface", () => {
+  const { artifacts } = validDiscoveryFixture();
+  const publishedCard = catalogCard("sample-tool");
+  const publishedItem = listItem(artifactUrl("sample-tool"), 1);
+
+  for (const slug of ["unreleased-draft", "retired-tool"]) {
+    assert.deepEqual(
+      validatePublicDiscoveryConsistency({
+        artifacts,
+        catalogHtml: buildCatalogHtml({
+          cards: [publishedCard, catalogCard(slug)],
+          itemListElement: [publishedItem],
+        }),
+        sitemapXml: buildSitemap(["sample-tool"]),
+      }),
+      [
+        `Non-published artifact "${slug}" must not appear in catalog cards`,
+        `Non-published artifact "${slug}" is referenced in catalog HTML`,
+      ],
+      `Expected card rejection for ${slug}`,
+    );
+
+    assert.deepEqual(
+      validatePublicDiscoveryConsistency({
+        artifacts,
+        catalogHtml: buildCatalogHtml({
+          cards: [publishedCard],
+          itemListElement: [publishedItem],
+          extraHtml: `<a href="/artifacts/${slug}">Preview</a>`,
+        }),
+        sitemapXml: buildSitemap(["sample-tool"]),
+      }),
+      [`Non-published artifact "${slug}" is referenced in catalog HTML`],
+      `Expected HTML link rejection for ${slug}`,
+    );
+
+    assert.deepEqual(
+      validatePublicDiscoveryConsistency({
+        artifacts,
+        catalogHtml: buildCatalogHtml({
+          cards: [publishedCard],
+          itemListElement: [listItem(artifactUrl(slug), 1)],
+        }),
+        sitemapXml: buildSitemap(["sample-tool"]),
+      }),
+      [
+        `Non-published artifact "${slug}" is referenced in catalog HTML`,
+        `Non-published artifact "${slug}" must not appear in catalog JSON-LD`,
+        `Published artifact "sample-tool" is missing from catalog JSON-LD (${artifactUrl("sample-tool")})`,
+      ],
+      `Expected JSON-LD rejection for ${slug}`,
+    );
+
+    assert.deepEqual(
+      validatePublicDiscoveryConsistency({
+        artifacts,
+        catalogHtml: buildCatalogHtml({
+          cards: [publishedCard],
+          itemListElement: [publishedItem],
+        }),
+        sitemapXml: buildSitemap(["sample-tool"], { extraLocs: [artifactUrl(slug)] }),
+      }),
+      [`Non-published artifact "${slug}" must not appear in sitemap.xml`],
+      `Expected sitemap rejection for ${slug}`,
+    );
+  }
+});
+
+
+test("validatePublicDiscoveryConsistency rejects unknown or stale artifact slugs", () => {
+  const { artifacts } = validDiscoveryFixture();
+  const publishedCard = catalogCard("sample-tool");
+  const publishedItem = listItem(artifactUrl("sample-tool"), 1);
+
+  assert.deepEqual(
+    validatePublicDiscoveryConsistency({
+      artifacts,
+      catalogHtml: buildCatalogHtml({
+        cards: [publishedCard, catalogCard("stale-tool")],
+        itemListElement: [publishedItem],
+      }),
+      sitemapXml: buildSitemap(["sample-tool"]),
+    }),
+    ['Unknown artifact slug "stale-tool" appears in catalog cards'],
+  );
+
+  assert.deepEqual(
+    validatePublicDiscoveryConsistency({
+      artifacts,
+      catalogHtml: buildCatalogHtml({
+        cards: [publishedCard],
+        itemListElement: [publishedItem, listItem(artifactUrl("stale-tool"), 2)],
+      }),
+      sitemapXml: buildSitemap(["sample-tool"]),
+    }),
+    [
+      "Catalog JSON-LD item positions [1,2] must be sequential [1]",
+      `Unknown artifact URL "${artifactUrl("stale-tool")}" appears in catalog JSON-LD`,
+    ],
+  );
+
+  assert.deepEqual(
+    validatePublicDiscoveryConsistency({
+      artifacts,
+      catalogHtml: buildCatalogHtml({
+        cards: [publishedCard],
+        itemListElement: [publishedItem],
+      }),
+      sitemapXml: buildSitemap(["sample-tool"], { extraLocs: [artifactUrl("stale-tool")] }),
+    }),
+    [`Unknown artifact URL "${artifactUrl("stale-tool")}" appears in sitemap.xml`],
+  );
+});
+
+test("validatePublicDiscoveryConsistency requires data-artifact-slug and a canonical href on catalog cards", () => {
+  const { artifacts } = validDiscoveryFixture();
+  const publishedItem = listItem(artifactUrl("sample-tool"), 1);
+
+  assert.deepEqual(
+    validatePublicDiscoveryConsistency({
+      artifacts,
+      catalogHtml: buildCatalogHtml({
+        cards: [
+          catalogCard("sample-tool"),
+          catalogCard("sample-tool", { dataArtifactSlug: false }),
+        ],
+        itemListElement: [publishedItem],
+      }),
+      sitemapXml: buildSitemap(["sample-tool"]),
+    }),
+    ['Catalog card <article class="artifact-card"> is missing data-artifact-slug'],
+  );
+
+  for (const href of [null, "/artifacts/sample-tool/", "/artifacts/other-tool"]) {
+    assert.deepEqual(
+      validatePublicDiscoveryConsistency({
+        artifacts,
+        catalogHtml: buildCatalogHtml({
+          cards: [catalogCard("sample-tool", { href })],
+          itemListElement: [publishedItem],
+        }),
+        sitemapXml: buildSitemap(["sample-tool"]),
+      }),
+      ['Catalog card for "sample-tool" is missing canonical link href="/artifacts/sample-tool"'],
+      `Expected canonical href error for href=${String(href)}`,
+    );
+  }
+});
+
+
+test("validatePublicDiscoveryConsistency rejects mismatched canonical URLs and broken sitemap catalog entries", () => {
+  const { artifacts } = validDiscoveryFixture();
+  const publishedCard = catalogCard("sample-tool");
+  const publishedItem = listItem(artifactUrl("sample-tool"), 1);
+  const validSitemap = buildSitemap(["sample-tool"]);
+
+  // JSON-LD pointing at the wrong domain
+  assert.deepEqual(
+    validatePublicDiscoveryConsistency({
+      artifacts,
+      catalogHtml: buildCatalogHtml({
+        cards: [publishedCard],
+        itemListElement: [
+          publishedItem,
+          listItem("https://example.com/artifacts/sample-tool", 2),
+        ],
+      }),
+      sitemapXml: validSitemap,
+    }),
+    ["Catalog JSON-LD item has invalid artifact URL: https://example.com/artifacts/sample-tool"],
+  );
+
+  // JSON-LD canonical URL with a trailing slash
+  assert.deepEqual(
+    validatePublicDiscoveryConsistency({
+      artifacts,
+      catalogHtml: buildCatalogHtml({
+        cards: [publishedCard],
+        itemListElement: [listItem(`${artifactUrl("sample-tool")}/`, 1)],
+      }),
+      sitemapXml: validSitemap,
+    }),
+    [
+      `Unknown artifact URL "${artifactUrl("sample-tool")}/" appears in catalog JSON-LD`,
+      `Published artifact "sample-tool" is missing from catalog JSON-LD (${artifactUrl("sample-tool")})`,
+    ],
+  );
+
+  // Sitemap canonical URL with a trailing slash
+  assert.deepEqual(
+    validatePublicDiscoveryConsistency({
+      artifacts,
+      catalogHtml: buildCatalogHtml({
+        cards: [publishedCard],
+        itemListElement: [publishedItem],
+      }),
+      sitemapXml: buildSitemap(["sample-tool"], {
+        extraLocs: [`${artifactUrl("sample-tool")}/`],
+      }),
+    }),
+    [`Unknown artifact URL "${artifactUrl("sample-tool")}/" appears in sitemap.xml`],
+  );
+
+  // Sitemap canonical URL on the wrong domain leaves the published page uncrawled
+  assert.deepEqual(
+    validatePublicDiscoveryConsistency({
+      artifacts,
+      catalogHtml: buildCatalogHtml({
+        cards: [publishedCard],
+        itemListElement: [publishedItem],
+      }),
+      sitemapXml: sitemapFromLocs([CATALOG_URL, "https://example.com/artifacts/sample-tool"]),
+    }),
+    [`Published artifact "sample-tool" is missing from sitemap.xml (${artifactUrl("sample-tool")})`],
+  );
+
+  // Duplicated /artifacts catalog URL
+  assert.deepEqual(
+    validatePublicDiscoveryConsistency({
+      artifacts,
+      catalogHtml: buildCatalogHtml({
+        cards: [publishedCard],
+        itemListElement: [publishedItem],
+      }),
+      sitemapXml: buildSitemap(["sample-tool"], { catalogLocs: [CATALOG_URL, CATALOG_URL] }),
+    }),
+    [`Sitemap must include "${CATALOG_URL}" exactly once (found 2)`],
+  );
+
+  // Missing /artifacts catalog URL
+  assert.deepEqual(
+    validatePublicDiscoveryConsistency({
+      artifacts,
+      catalogHtml: buildCatalogHtml({
+        cards: [publishedCard],
+        itemListElement: [publishedItem],
+      }),
+      sitemapXml: buildSitemap(["sample-tool"], { catalogLocs: [] }),
+    }),
+    [`Sitemap must include "${CATALOG_URL}" exactly once (found 0)`],
+  );
+});
+

@@ -421,6 +421,148 @@ export function getPublishedArtifactAllowlist(repoRoot = process.cwd()) {
   return { artifacts, files };
 }
 
+export function validatePublicDiscoveryConsistency({
+  artifacts,
+  catalogHtml,
+  sitemapXml,
+  siteOrigin = SITE_ORIGIN,
+}) {
+  const errors = [];
+  const published = artifacts.filter((item) => item.status === "published");
+  const nonPublished = artifacts.filter((item) => item.status !== "published");
+  const publishedBySlug = new Map(published.map((item) => [item.slug, item]));
+  const nonPublishedSlugs = new Set(nonPublished.map((item) => item.slug));
+
+  // 1. Catalog cards (data-artifact-slug + canonical href inside each card)
+  const cardSlugs = [];
+  const cardPattern = /<article\b[^>]*class="[^"]*\bartifact-card\b[^"]*"[^>]*>([\s\S]*?)<\/article>/gi;
+  for (const match of catalogHtml.matchAll(cardPattern)) {
+    const tag = match[0].slice(0, match[0].indexOf(">") + 1);
+    const body = match[1];
+    const slugMatch = tag.match(/\bdata-artifact-slug="([^"]+)"/);
+    if (!slugMatch) {
+      errors.push("Catalog card <article class=\"artifact-card\"> is missing data-artifact-slug");
+      continue;
+    }
+    const slug = slugMatch[1];
+    cardSlugs.push(slug);
+    const expectedHref = `/artifacts/${slug}`;
+    if (!body.includes(`href="${expectedHref}"`)) {
+      errors.push(`Catalog card for "${slug}" is missing canonical link href="${expectedHref}"`);
+    }
+  }
+
+  const cardCounts = new Map();
+  for (const slug of cardSlugs) {
+    cardCounts.set(slug, (cardCounts.get(slug) || 0) + 1);
+  }
+  for (const [slug, count] of cardCounts) {
+    if (nonPublishedSlugs.has(slug)) {
+      errors.push(`Non-published artifact "${slug}" must not appear in catalog cards`);
+    } else if (!publishedBySlug.has(slug)) {
+      errors.push(`Unknown artifact slug "${slug}" appears in catalog cards`);
+    } else if (count !== 1) {
+      errors.push(`Published artifact "${slug}" appears ${count} times in catalog cards (expected 1)`);
+    }
+  }
+  for (const item of published) {
+    if (!cardCounts.has(item.slug)) {
+      errors.push(`Published artifact "${item.slug}" is missing from catalog cards`);
+    }
+  }
+  for (const item of nonPublished) {
+    if (catalogHtml.includes(`/artifacts/${item.slug}`)) {
+      errors.push(`Non-published artifact "${item.slug}" is referenced in catalog HTML`);
+    }
+  }
+
+  // 2. Catalog JSON-LD ItemList
+  const ldMatch = catalogHtml.match(
+    /<script\s+type="application\/ld\+json">([\s\S]*?)<\/script>/i,
+  );
+  if (!ldMatch) {
+    errors.push("Catalog HTML is missing JSON-LD structured data");
+  } else {
+    let ld;
+    try {
+      ld = JSON.parse(ldMatch[1]);
+    } catch (error) {
+      errors.push(`Catalog JSON-LD is invalid JSON: ${error.message}`);
+    }
+    if (ld) {
+      const items = ld?.mainEntity?.itemListElement;
+      if (!Array.isArray(items)) {
+        errors.push("Catalog JSON-LD must define mainEntity.itemListElement as an array");
+      } else {
+        const ldUrlCounts = new Map();
+        const positions = [];
+        for (const entry of items) {
+          const url = entry?.url;
+          if (typeof url !== "string" || !url.startsWith(`${siteOrigin}/artifacts/`)) {
+            errors.push(`Catalog JSON-LD item has invalid artifact URL: ${String(url)}`);
+            continue;
+          }
+          ldUrlCounts.set(url, (ldUrlCounts.get(url) || 0) + 1);
+          positions.push(entry?.position);
+        }
+        const expectedPositions = published.map((_, index) => index + 1);
+        if (JSON.stringify(positions) !== JSON.stringify(expectedPositions)) {
+          errors.push(
+            `Catalog JSON-LD item positions ${JSON.stringify(positions)} must be sequential ${JSON.stringify(expectedPositions)}`,
+          );
+        }
+        for (const [url, count] of ldUrlCounts) {
+          const slug = url.slice(`${siteOrigin}/artifacts/`.length);
+          if (nonPublishedSlugs.has(slug)) {
+            errors.push(`Non-published artifact "${slug}" must not appear in catalog JSON-LD`);
+          } else if (!publishedBySlug.has(slug)) {
+            errors.push(`Unknown artifact URL "${url}" appears in catalog JSON-LD`);
+          } else if (count !== 1) {
+            errors.push(`Published artifact "${slug}" appears ${count} times in catalog JSON-LD (expected 1)`);
+          }
+        }
+        for (const item of published) {
+          const expectedUrl = `${siteOrigin}${item.canonicalPath}`;
+          if (!ldUrlCounts.has(expectedUrl)) {
+            errors.push(`Published artifact "${item.slug}" is missing from catalog JSON-LD (${expectedUrl})`);
+          }
+        }
+      }
+    }
+  }
+
+  // 3. Sitemap consistency
+  const locs = [...sitemapXml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].trim());
+  const catalogUrl = `${siteOrigin}${CATALOG_SOCIAL.canonicalPath}`;
+  const catalogLocCount = locs.filter((loc) => loc === catalogUrl).length;
+  if (catalogLocCount !== 1) {
+    errors.push(`Sitemap must include "${catalogUrl}" exactly once (found ${catalogLocCount})`);
+  }
+  const artifactLocs = locs.filter((loc) => loc.startsWith(`${siteOrigin}/artifacts/`));
+  const sitemapCounts = new Map();
+  for (const loc of artifactLocs) {
+    sitemapCounts.set(loc, (sitemapCounts.get(loc) || 0) + 1);
+  }
+  for (const [loc, count] of sitemapCounts) {
+    const slug = loc.slice(`${siteOrigin}/artifacts/`.length);
+    if (nonPublishedSlugs.has(slug)) {
+      errors.push(`Non-published artifact "${slug}" must not appear in sitemap.xml`);
+    } else if (!publishedBySlug.has(slug)) {
+      errors.push(`Unknown artifact URL "${loc}" appears in sitemap.xml`);
+    } else if (count !== 1) {
+      errors.push(`Published artifact "${slug}" appears ${count} times in sitemap.xml (expected 1)`);
+    }
+  }
+  for (const item of published) {
+    const expectedUrl = `${siteOrigin}${item.canonicalPath}`;
+    if (!sitemapCounts.has(expectedUrl)) {
+      errors.push(`Published artifact "${item.slug}" is missing from sitemap.xml (${expectedUrl})`);
+    }
+  }
+
+  return errors;
+}
+
 export function syncManifest(repoRoot = process.cwd(), { write = false, validateFiles = false } = {}) {
   const artifacts = loadArtifacts(repoRoot, { validateFiles });
   const manifest = buildManifestObject(artifacts);
