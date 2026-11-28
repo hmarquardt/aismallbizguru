@@ -1345,6 +1345,79 @@
   margin-bottom: 18px;
 }
 
+/* 3f. OBOPOA-004 Landscaper add-on toggles & blocking discrepancy resolutions */
+.addon-toggle-box {
+  margin-top: 18px;
+}
+.resolution-box {
+  margin-top: 20px;
+  padding: 16px 18px;
+  border: 1px solid #d6c59a;
+  border-left: 4px solid #7c4a03;
+  border-radius: 4px;
+  background: #fbf8ee;
+}
+.resolution-list {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+.resolution-item {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--white);
+  display: grid;
+  gap: 6px;
+}
+.resolution-item label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.resolution-item p {
+  font-size: 12.5px;
+  color: var(--muted);
+  margin: 0;
+}
+.resolution-item select {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 10px;
+  border: 1px solid #b8c2b3;
+  border-radius: 3px;
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13.5px;
+}
+.resolution-item select:focus-visible {
+  outline: 3px solid #a46720;
+  outline-offset: 2px;
+  border-color: var(--green);
+}
+.priority-pill[data-rec-state="clean"],
+.priority-pill[data-rec-state="approved"] {
+  background: #e6efe2;
+  color: #173f35;
+}
+.priority-pill[data-rec-state="holds"] {
+  background: #7c4a03;
+  color: var(--white);
+}
+.priority-pill[data-rec-state="blocked"] {
+  background: #8b1e1f;
+  color: var(--white);
+}
+.wrap-table th,
+.wrap-table td {
+  white-space: normal;
+  vertical-align: top;
+}
+.wrap-table .status-pill {
+  white-space: nowrap;
+}
+
 .sr-only {
   position: absolute;
   width: 1px;
