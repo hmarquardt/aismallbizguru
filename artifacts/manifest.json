@@ -59,6 +59,32 @@
         "xWidth": 1200,
         "xHeight": 675
       }
+    },
+    {
+      "slug": "plumber-service-reports",
+      "title": "OBOPOA-001: The Plumber — From Job-Site Notes to Reviewed Service Reports",
+      "shortTitle": "The Plumber (OBOPOA-001)",
+      "series": "One Business. One Problem. One Automation.",
+      "seriesCode": "OBOPOA-001",
+      "category": "Field Service & Operations",
+      "evidenceLevel": "synthetic-test",
+      "evidenceLabel": "Synthetic test · Browser demo",
+      "summary": "Interactive synthetic demonstration turning a technician's 60-second job-site note into a structured service report, materials checklist, and customer follow-up draft—with mandatory human review, explicit unknown fields, and zero auto-sending.",
+      "canonicalPath": "/artifacts/plumber-service-reports",
+      "canonicalUrl": "https://aismallbizguru.com/artifacts/plumber-service-reports",
+      "publishedDate": "2026-11-28",
+      "updatedDate": "2026-11-28",
+      "assumptionsSummary": "Uses clearly labeled synthetic service-call notes and deterministic browser extraction (not a live AI model) to demonstrate the review-first workflow; calculator figures are illustrative examples, not measured shop savings.",
+      "social": {
+        "ogImage": "https://aismallbizguru.com/artifacts/plumber-service-reports/social/og.png",
+        "ogImageAlt": "AI Small Business Guru — OBOPOA-001 The Plumber: turn 60-second job-site notes into reviewed service reports with explicit unknowns and mandatory human approval.",
+        "ogWidth": 1200,
+        "ogHeight": 630,
+        "xImage": "https://aismallbizguru.com/artifacts/plumber-service-reports/social/x.png",
+        "xImageAlt": "AI Small Business Guru — OBOPOA-001 The Plumber interactive synthetic workflow demo featuring review-first service report drafting and zero auto-sending.",
+        "xWidth": 1200,
+        "xHeight": 675
+      }
     }
   ]
 }

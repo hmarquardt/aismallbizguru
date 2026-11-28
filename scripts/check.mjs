@@ -21,6 +21,8 @@ const roiPage = readFileSync("artifacts/ai-subscription-roi/index.html", "utf8")
 const roiJs = readFileSync("artifacts/ai-subscription-roi/calculator.js", "utf8");
 const routingPage = readFileSync("artifacts/model-routing-economics/index.html", "utf8");
 const routingJs = readFileSync("artifacts/model-routing-economics/calculator.js", "utf8");
+const plumberPage = readFileSync("artifacts/plumber-service-reports/index.html", "utf8");
+const plumberJs = readFileSync("artifacts/plumber-service-reports/demo.js", "utf8");
 const worker = readFileSync("site-worker.mjs", "utf8");
 const build = readFileSync("scripts/build.mjs", "utf8");
 const analyticsJs = readFileSync("analytics.js", "utf8");
@@ -344,6 +346,16 @@ assert(routingPage.includes("Illustrative numbers only"), "Model routing page mu
 assert(
   !/\bfetch\s*\(|XMLHttpRequest|sendBeacon|document\.cookie|localStorage|sessionStorage|navigator\.credentials|innerHTML/.test(routingJs),
   "Model routing calculator must not perform network requests, store user data, or use innerHTML",
+);
+assert(
+  loadedArtifacts.some((item) => item.slug === "plumber-service-reports" && item.status === "published"),
+  "Expected plumber-service-reports to be published in artifacts/",
+);
+assert(plumberPage.includes("Evidence: Synthetic test"), "Plumber artifact must visibly display its synthetic-test evidence state");
+assert(plumberPage.includes("not a live AI model"), "Plumber artifact must explicitly distinguish deterministic browser demo from live AI inference");
+assert(
+  !/\bfetch\s*\(|XMLHttpRequest|sendBeacon|document\.cookie|localStorage|sessionStorage|navigator\.credentials|innerHTML|mailto:/.test(plumberJs),
+  "Plumber demo must not perform network requests, store user data, use innerHTML, or trigger mailto",
 );
 
 // The portfolio publishes two live products with self-hosted assets.
