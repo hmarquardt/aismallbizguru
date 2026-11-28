@@ -38,11 +38,16 @@ test("www and the guide trailing slash normalize in one canonical redirect", asy
   );
 });
 
-test("portfolio routes are served by static assets, not the Worker", async () => {
+test("portfolio and artifact routes are served by static assets, not the Worker", async () => {
   for (const path of [
     "/work",
     "/work/worth-looking-up",
     "/work/fruiting-forecast",
+    "/artifacts",
+    "/artifacts/ai-subscription-roi",
+    "/artifacts/social/og.png",
+    "/artifacts/ai-subscription-roi/social/og.png",
+    "/artifacts/ai-subscription-roi/social/x.png",
   ]) {
     const request = new Request(`https://aismallbizguru.com${path}`);
     const found = new Response("Work", { status: 200 });

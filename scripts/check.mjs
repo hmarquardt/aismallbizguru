@@ -1,5 +1,11 @@
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, statSync } from "node:fs";
+import {
+  SITE_ORIGIN,
+  CATALOG_SOCIAL,
+  syncManifest,
+  getPublishedArtifactAllowlist,
+} from "./artifacts-lib.mjs";
 
 const html = readFileSync("index.html", "utf8");
 const guide = readFileSync("getting-started.html", "utf8");
@@ -9,6 +15,9 @@ const contactJs = readFileSync("contact.js", "utf8");
 const work = readFileSync("work.html", "utf8");
 const wlu = readFileSync("work/worth-looking-up.html", "utf8");
 const ff = readFileSync("work/fruiting-forecast.html", "utf8");
+const artifactsIndex = readFileSync("artifacts/index.html", "utf8");
+const roiPage = readFileSync("artifacts/ai-subscription-roi/index.html", "utf8");
+const roiJs = readFileSync("artifacts/ai-subscription-roi/calculator.js", "utf8");
 const worker = readFileSync("site-worker.mjs", "utf8");
 const build = readFileSync("scripts/build.mjs", "utf8");
 const analyticsJs = readFileSync("analytics.js", "utf8");
@@ -28,7 +37,10 @@ assert(sitemap.includes("https://aismallbizguru.com/getting-started"));
 assert(sitemap.includes("https://aismallbizguru.com/work"));
 assert(sitemap.includes("https://aismallbizguru.com/work/worth-looking-up"));
 assert(sitemap.includes("https://aismallbizguru.com/work/fruiting-forecast"));
+assert(sitemap.includes("https://aismallbizguru.com/artifacts"));
+assert(sitemap.includes("https://aismallbizguru.com/artifacts/ai-subscription-roi"));
 assert(sitemap.includes("https://aismallbizguru.com/contact"));
+assert(html.includes('href="/artifacts"'), "Homepage navigation must link to the Artifact Library");
 assert(readFileSync("404.html", "utf8").includes('href="/getting-started"'));
 
 // The guide is a standalone, server-rendered page with one clear heading.
@@ -145,6 +157,8 @@ for (const [file, page] of Object.entries({
   "work.html": work,
   "work/worth-looking-up.html": wlu,
   "work/fruiting-forecast.html": ff,
+  "artifacts/index.html": artifactsIndex,
+  "artifacts/ai-subscription-roi/index.html": roiPage,
 })) {
   assert(
     page.includes('src="/analytics.js"') || page.includes('src="./analytics.js"'),
@@ -184,17 +198,113 @@ const contactVersion = contact.match(versionPattern);
 const workVersion = work.match(versionPattern);
 const wluVersion = wlu.match(versionPattern);
 const ffVersion = ff.match(versionPattern);
+const artifactsIndexVersion = artifactsIndex.match(versionPattern);
+const roiVersion = roiPage.match(versionPattern);
 assert(homeVersion, "Homepage deploy version is missing");
 assert(guideVersion, "Guide deploy version is missing");
 assert(contactVersion, "Contact deploy version is missing");
 assert(workVersion, "Work index deploy version is missing");
 assert(wluVersion, "Worth Looking Up deploy version is missing");
 assert(ffVersion, "Fruiting Forecast deploy version is missing");
+assert(artifactsIndexVersion, "Artifacts catalog deploy version is missing");
+assert(roiVersion, "AI Subscription ROI deploy version is missing");
 assert.equal(homeVersion[1], guideVersion[1], "Deploy versions must match");
 assert.equal(homeVersion[1], contactVersion[1], "Deploy versions must match");
 assert.equal(homeVersion[1], workVersion[1], "Deploy versions must match");
 assert.equal(homeVersion[1], wluVersion[1], "Deploy versions must match");
 assert.equal(homeVersion[1], ffVersion[1], "Deploy versions must match");
+assert.equal(homeVersion[1], artifactsIndexVersion[1], "Deploy versions must match");
+assert.equal(homeVersion[1], roiVersion[1], "Deploy versions must match");
+
+// Artifact Library: validated manifest, strict allowlist, initial-HTML social metadata,
+// real PNG social cards, and isolated client-side calculator.
+assert(
+  build.includes("getPublishedArtifactAllowlist"),
+  "Build must source artifact files from the validated allowlist",
+);
+syncManifest(process.cwd(), { write: false, validateFiles: true });
+const { artifacts: loadedArtifacts, files: artifactAllowlist } =
+  getPublishedArtifactAllowlist(process.cwd());
+assert(
+  loadedArtifacts.some((item) => item.slug === "ai-subscription-roi" && item.status === "published"),
+  "Expected ai-subscription-roi to be published in artifacts/",
+);
+assert(
+  !artifactAllowlist.some((file) => file.endsWith("artifact.json") || file.endsWith(".md")),
+  "Source-only artifact metadata and markdown must not enter the build allowlist",
+);
+
+function assertSocialMeta(file, page, expected) {
+  assert.equal((page.match(/<h1\b/g) || []).length, 1, `${file} must have exactly one h1`);
+  assert(!/<script[^>]+src="https?:/i.test(page), `${file} scripts must be self-hosted`);
+  assert(!/<link[^>]+rel="stylesheet"[^>]+href="https?:/i.test(page), `${file} styles must be self-hosted`);
+  assert(!/google-analytics|googletagmanager|facebook\.net|doubleclick/i.test(page), `${file} must not include trackers`);
+  assert(
+    new RegExp(`rel="canonical"[\\s\\S]{0,80}?href="${expected.canonical.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"`).test(page),
+    `${file} is missing canonical URL ${expected.canonical}`,
+  );
+  for (const [attr, name, expectedValue] of [
+    ["property", "og:title", expected.ogTitle],
+    ["property", "og:description", expected.ogDescription],
+    ["property", "og:url", expected.canonical],
+    ["property", "og:image", expected.ogImage],
+    ["property", "og:image:width", String(expected.ogWidth)],
+    ["property", "og:image:height", String(expected.ogHeight)],
+    ["property", "og:image:alt", expected.ogImageAlt],
+    ["name", "twitter:card", "summary_large_image"],
+    ["name", "twitter:title", expected.xTitle],
+    ["name", "twitter:description", expected.xDescription],
+    ["name", "twitter:image", expected.xImage],
+    ["name", "twitter:image:alt", expected.xImageAlt],
+  ]) {
+    const pattern = new RegExp(
+      `<meta\\b[^>]*${attr}="${name}"[^>]*content="${expectedValue.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"`,
+      "i",
+    );
+    assert(pattern.test(page), `${file} missing or mismatched meta ${name}`);
+  }
+  const ldMatch = page.match(/<script\s+type="application\/ld\+json">([\s\S]*?)<\/script>/i);
+  assert(ldMatch, `${file} is missing JSON-LD structured data`);
+  const ld = JSON.parse(ldMatch[1]);
+  assert.equal(ld["@context"], "https://schema.org", `${file} JSON-LD context must be schema.org`);
+  assert.equal(ld.url, expected.canonical, `${file} JSON-LD url must match canonical URL`);
+}
+
+assertSocialMeta("artifacts/index.html", artifactsIndex, {
+  canonical: `${SITE_ORIGIN}${CATALOG_SOCIAL.canonicalPath}`,
+  ogTitle: CATALOG_SOCIAL.ogTitle,
+  ogDescription: CATALOG_SOCIAL.ogDescription,
+  ogImage: `${SITE_ORIGIN}${CATALOG_SOCIAL.ogImage}`,
+  ogWidth: CATALOG_SOCIAL.ogWidth,
+  ogHeight: CATALOG_SOCIAL.ogHeight,
+  ogImageAlt: CATALOG_SOCIAL.ogImageAlt,
+  xTitle: CATALOG_SOCIAL.xTitle,
+  xDescription: CATALOG_SOCIAL.xDescription,
+  xImage: `${SITE_ORIGIN}${CATALOG_SOCIAL.xImage}`,
+  xImageAlt: CATALOG_SOCIAL.xImageAlt,
+});
+assert(artifactsIndex.includes('href="/artifacts/ai-subscription-roi"'));
+
+const roiMeta = loadedArtifacts.find((item) => item.slug === "ai-subscription-roi");
+assertSocialMeta("artifacts/ai-subscription-roi/index.html", roiPage, {
+  canonical: `${SITE_ORIGIN}${roiMeta.canonicalPath}`,
+  ogTitle: roiMeta.social.ogTitle,
+  ogDescription: roiMeta.social.ogDescription,
+  ogImage: `${SITE_ORIGIN}${roiMeta.social.ogImage}`,
+  ogWidth: roiMeta.social.ogWidth,
+  ogHeight: roiMeta.social.ogHeight,
+  ogImageAlt: roiMeta.social.ogImageAlt,
+  xTitle: roiMeta.social.xTitle,
+  xDescription: roiMeta.social.xDescription,
+  xImage: `${SITE_ORIGIN}${roiMeta.social.xImage}`,
+  xImageAlt: roiMeta.social.xImageAlt,
+});
+assert(roiPage.includes("Evidence: Concept"), "ROI page must visibly display its evidence state");
+assert(roiPage.includes("Illustrative numbers only"), "ROI page must clearly label default figures as illustrative");
+assert(
+  !/\bfetch\s*\(|XMLHttpRequest|sendBeacon|document\.cookie|localStorage|sessionStorage|navigator\.credentials/.test(roiJs),
+  "ROI calculator must not perform network requests or store user data",
+);
 
 // The portfolio publishes two live products with self-hosted assets.
 for (const [file, page] of Object.entries({
@@ -278,6 +388,7 @@ assert.equal(config.account_id, "b1aa310aa0a1638d72b8b086a21e557c");
 assert.equal(config.main, "site-worker.mjs");
 assert.equal(config.assets.directory, "./dist");
 assert.equal(config.assets.binding, "ASSETS");
+assert.equal(config.assets.html_handling, "drop-trailing-slash");
 assert.equal(config.assets.run_worker_first, true);
 assert.equal(config.assets.not_found_handling, "404-page");
 assert.equal(config.workers_dev, true);

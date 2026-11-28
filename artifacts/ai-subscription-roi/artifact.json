@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "slug": "ai-subscription-roi",
+  "title": "AI Subscription ROI Calculator",
+  "shortTitle": "AI Subscription ROI",
+  "series": "Decision Tools",
+  "seriesCode": "TOOL-001",
+  "status": "published",
+  "evidenceLevel": "concept",
+  "evidenceLabel": "Concept · Illustrative model",
+  "category": "Economics & Planning",
+  "summary": "Calculate first-year break-even hours, payback period, and net value for a small-business AI subscription—including setup time, monthly review, seats, and usage fees.",
+  "canonicalPath": "/artifacts/ai-subscription-roi",
+  "publishedDate": "2026-11-28",
+  "updatedDate": "2026-11-28",
+  "assumptionsSummary": "All default figures are illustrative examples, not measured customer savings. Real return depends on whether freed hours turn into billable work, avoided overtime, or reduced cost.",
+  "ctaLabel": "Talk through an AI workflow",
+  "social": {
+    "ogTitle": "AI Subscription ROI Calculator | AI Small Business Guru",
+    "ogDescription": "See how many hours a month an AI subscription must save to pay for itself in Year 1—including setup time, ongoing upkeep, seats, and usage.",
+    "xTitle": "Does that AI subscription actually pay for itself?",
+    "xDescription": "First-year break-even calculator for small businesses: subscription seats, setup hours, monthly upkeep, and honest payback math.",
+    "cardEyebrow": "Artifact Library · Decision Tool",
+    "cardHeadline": "AI Subscription ROI Calculator",
+    "cardSubheadline": "First-year break-even math including setup time, monthly upkeep, and hourly value.",
+    "cardMetrics": [
+      { "label": "Evidence state", "value": "Concept · Illustrative" },
+      { "label": "Accounts for", "value": "Setup + upkeep hours" },
+      { "label": "Privacy", "value": "100% in browser" }
+    ],
+    "ogImage": "/artifacts/ai-subscription-roi/social/og.png",
+    "ogImageAlt": "AI Small Business Guru — AI Subscription ROI Calculator: first-year break-even math including setup time, monthly upkeep, and hourly value.",
+    "ogWidth": 1200,
+    "ogHeight": 630,
+    "xImage": "/artifacts/ai-subscription-roi/social/x.png",
+    "xImageAlt": "AI Small Business Guru — AI Subscription ROI Calculator for small businesses with transparent Year 1 break-even and payback math.",
+    "xWidth": 1200,
+    "xHeight": 675
+  },
+  "publishFiles": [
+    "index.html",
+    "calculator.js",
+    "social/og.png",
+    "social/x.png"
+  ]
+}
