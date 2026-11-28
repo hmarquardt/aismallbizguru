@@ -1,0 +1,1493 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>OBOPOA-002: The Bakery | AI Small Business Guru</title>
+    <meta
+      name="description"
+      content="One Business. One Problem. One Automation. Interactive bakery demand forecasting and daily bake-quantity simulator with stockout-censored POS history and transparent newsvendor math."
+   >
+    <link
+      rel="canonical"
+      href="https://aismallbizguru.com/artifacts/bakery-demand-forecast"
+   >
+    <meta property="og:site_name" content="AI Small Business Guru">
+    <meta
+      property="og:title"
+      content="OBOPOA-002: The Bakery — Daily Bake-Quantity Simulator | AI Small Business Guru"
+   >
+    <meta
+      property="og:description"
+      content="See why sold-out days hide true demand and why high-cost items often earn more when you bake conservatively. Interactive 4-week synthetic dataset + newsvendor math."
+   >
+    <meta property="og:type" content="article">
+    <meta
+      property="og:url"
+      content="https://aismallbizguru.com/artifacts/bakery-demand-forecast"
+   >
+    <meta property="og:locale" content="en_US">
+    <meta
+      property="og:image"
+      content="https://aismallbizguru.com/artifacts/bakery-demand-forecast/social/og.png"
+   >
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta
+      property="og:image:alt"
+      content="AI Small Business Guru — OBOPOA-002 The Bakery: interactive daily bake-quantity simulator handling stockout-censored sales and waste vs. stockout economics."
+   >
+    <meta name="twitter:card" content="summary_large_image">
+    <meta
+      name="twitter:title"
+      content="OBOPOA-002: How much should a bakery bake tomorrow?"
+   >
+    <meta
+      name="twitter:description"
+      content="Interactive demand & bake-quantity simulator: stockout-censored POS history, explainable weekday baselines, waste vs. stockout tradeoffs, and a conservative-bake counterexample."
+   >
+    <meta
+      name="twitter:image"
+      content="https://aismallbizguru.com/artifacts/bakery-demand-forecast/social/x.png"
+   >
+    <meta
+      name="twitter:image:alt"
+      content="AI Small Business Guru — OBOPOA-002 The Bakery demand forecasting and bake-quantity simulator with synthetic 4-week POS data and transparent newsvendor math."
+   >
+    <meta name="theme-color" content="#173f35">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/artifacts/artifacts.css">
+    <script src="/site.js" defer></script>
+    <script src="/analytics.js" defer></script>
+    <script
+      type="module"
+      src="/artifacts/bakery-demand-forecast/simulator.js"
+    ></script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        "headline": "OBOPOA-002: The Bakery — How Much Should We Bake Tomorrow?",
+        "name": "OBOPOA-002: The Bakery — How Much Should We Bake Tomorrow?",
+        "description": "Interactive bakery demand forecasting and bake-quantity simulator using a 4-week synthetic POS dataset, stockout-censored demand adjustment, and exact discrete expected-value inventory economics.",
+        "url": "https://aismallbizguru.com/artifacts/bakery-demand-forecast",
+        "datePublished": "2026-11-28",
+        "dateModified": "2026-11-28",
+        "image": "https://aismallbizguru.com/artifacts/bakery-demand-forecast/social/og.png",
+        "publisher": {
+          "@type": "Organization",
+          "name": "AI Small Business Guru",
+          "url": "https://aismallbizguru.com/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="/" aria-label="AI Small Business Guru home"
+          ><span class="brand-mark" aria-hidden="true">g<span>.</span></span
+          ><span>AI Small<br><strong>Business Guru</strong></span></a
+        >
+        <button
+          class="menu-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="navigation"
+          hidden
+        >
+          Menu <span aria-hidden="true">+</span>
+        </button>
+        <nav id="navigation" aria-label="Main navigation">
+          <a href="/#services">What we do</a
+          ><a href="/#ownership">Your ownership</a
+          ><a href="/getting-started">Getting started</a
+          ><a href="/work">Our work</a
+          ><a href="/artifacts" aria-current="page">Artifacts</a
+          ><a href="/#how">How we work</a
+          ><a class="nav-contact" href="/contact"
+            >Let’s talk <span aria-hidden="true">↗</span></a
+          >
+        </nav>
+      </div>
+    </header>
+    <main id="main">
+      <article>
+        <header class="artifact-hero artifact-hero-grid wrap">
+          <div>
+            <p class="eyebrow">
+              <span class="small-rule" aria-hidden="true"></span> OBOPOA-002 ·
+              One Business. One Problem. One Automation.
+            </p>
+            <h1 id="page-title">
+              The Bakery:<br>How Much Should We <em>Bake Tomorrow?</em>
+            </h1>
+            <p class="lead">
+              Every morning a neighborhood bakery makes an irreversible bet:
+              bake too few croissants and leave margin on the table; bake too
+              many fragile fruit tarts and throw expensive ingredients into the
+              bin. Test how stockout-censored POS records and margin asymmetry
+              shape the smartest daily bake sheet.
+            </p>
+            <div class="evidence-bar">
+              <span class="evidence-badge">Evidence: Synthetic test</span>
+              <span class="evidence-meta"
+                >28-day fictional POS dataset · Deterministic baselines (not ML)
+                · Updated 2026-11-28</span
+              >
+            </div>
+            <div class="actions">
+              <a class="text-link" href="/artifacts"
+                ><span aria-hidden="true">←</span> All artifacts</a
+              >
+              <a class="text-link" href="#visual-explainers"
+                >Why stockouts &amp; margins skew math
+                <span aria-hidden="true">↓</span></a
+              >
+              <a class="text-link" href="#implementation-guide"
+                >Real bakery guide <span aria-hidden="true">↓</span></a
+              >
+            </div>
+          </div>
+          <dl class="artifact-facts">
+            <div>
+              <dt>Series</dt>
+              <dd>OBOPOA-002</dd>
+            </div>
+            <div>
+              <dt>Evidence state</dt>
+              <dd>Synthetic test · Forecast demo</dd>
+            </div>
+            <div>
+              <dt>Forecasting</dt>
+              <dd>Explainable baselines (not ML)</dd>
+            </div>
+            <div>
+              <dt>Optimization</dt>
+              <dd>Exact discrete expected value</dd>
+            </div>
+            <div>
+              <dt>Simulator privacy</dt>
+              <dd>Inputs stay in browser; never sent</dd>
+            </div>
+          </dl>
+        </header>
+
+        <section class="wrap" aria-labelledby="simulator-heading">
+          <div class="calc-banner" role="note">
+            <strong>Synthetic data &amp; deterministic math — not machine
+            learning:</strong> All products, 28-day POS logs, stockout times,
+            and unit costs below are fictional examples built to demonstrate
+            stockout-censored forecasting and newsvendor economics. Replace them
+            with your own POS exports before making real bake-sheet decisions.
+          </div>
+
+          <div
+            class="scenario-bar"
+            role="group"
+            aria-label="Synthetic bakery product examples"
+          >
+            <span class="scenario-label">Synthetic products:</span>
+            <button
+              type="button"
+              class="scenario-btn"
+              data-product="butter-croissant"
+              aria-pressed="true"
+            >
+              Butter Croissant (high margin · 76% fractile)
+            </button>
+            <button
+              type="button"
+              class="scenario-btn"
+              data-product="sourdough-boule"
+              aria-pressed="false"
+            >
+              Country Sourdough (day-old salvage · 87%)
+            </button>
+            <button
+              type="button"
+              class="scenario-btn"
+              data-product="seasonal-fruit-tart"
+              aria-pressed="false"
+            >
+              Seasonal Fruit Tart (high waste · conservative wins)
+            </button>
+            <button
+              type="button"
+              class="scenario-btn"
+              data-product="new-seasonal-scone"
+              aria-pressed="false"
+            >
+              New Scone (9-day history · fallback test)
+            </button>
+            <button
+              type="button"
+              class="scenario-btn scenario-btn--reset"
+              data-action="reset"
+            >
+              Reset defaults
+            </button>
+          </div>
+
+          <div class="calc-workspace">
+            <form
+              id="bakery-simulator-form"
+              class="calc-panel"
+              novalidate
+              aria-labelledby="simulator-heading"
+            >
+              <h2 id="simulator-heading">Forecast &amp; bake inputs</h2>
+              <p class="calc-panel-intro">
+                Pick a weekday, baseline method, stockout-censoring mode, and
+                unit economics. Calculator inputs stay in your browser and are
+                never sent to our analytics or servers.
+              </p>
+
+              <fieldset class="calc-fieldset">
+                <legend>1. Forecast target &amp; baseline method</legend>
+                <div class="field-grid">
+                  <div class="calc-field">
+                    <label for="target-weekday">Tomorrow’s weekday</label>
+                    <select id="target-weekday" name="targetWeekday">
+                      <option value="Monday">Monday</option>
+                      <option value="Tuesday">Tuesday</option>
+                      <option value="Wednesday">Wednesday</option>
+                      <option value="Thursday">Thursday</option>
+                      <option value="Friday">Friday</option>
+                      <option value="Saturday" selected>Saturday</option>
+                      <option value="Sunday">Sunday</option>
+                    </select>
+                    <span class="field-hint"
+                      >Weekends show stronger surges and stockouts.</span
+                    >
+                  </div>
+
+                  <div class="calc-field">
+                    <label for="forecast-method">Explainable baseline</label>
+                    <select id="forecast-method" name="forecastMethod">
+                      <option value="same-weekday-avg" selected>
+                        Same-weekday trailing average
+                      </option>
+                      <option value="weighted-weekday">
+                        Recency-weighted weekday average
+                      </option>
+                      <option value="recent-7-day">
+                        Recent 7-day rolling average
+                      </option>
+                    </select>
+                    <span class="field-hint"
+                      >Requires ≥ 3 comparable days for weekday baselines.</span
+                    >
+                  </div>
+                </div>
+              </fieldset>
+
+              <fieldset class="calc-fieldset">
+                <legend>2. Stockout-censored history handling</legend>
+                <div class="mode-toggle-group">
+                  <label class="mode-option">
+                    <input
+                      type="radio"
+                      name="censoringMode"
+                      value="censoring-adjusted"
+                      checked
+                    >
+                    <span class="mode-option-copy">
+                      <strong>Adjust sold-out days</strong>
+                      <span
+                        >Applies an explicit uplift on stockout-censored days so
+                        early sellouts do not pull forecasts down.</span
+                      >
+                    </span>
+                  </label>
+                  <label class="mode-option">
+                    <input
+                      type="radio"
+                      name="censoringMode"
+                      value="naive-sold"
+                    >
+                    <span class="mode-option-copy">
+                      <strong>Naive POS sold count</strong>
+                      <span
+                        >Treats units sold as true demand even when shelves
+                        emptied before noon (downward bias).</span
+                      >
+                    </span>
+                  </label>
+                </div>
+
+                <div class="field-grid">
+                  <div
+                    class="calc-field calc-field--full"
+                    id="field-stockout-uplift"
+                  >
+                    <label for="stockout-uplift"
+                      >Illustrative stockout-day uplift (%)</label
+                    >
+                    <input
+                      id="stockout-uplift"
+                      name="stockoutUpliftPercent"
+                      type="number"
+                      inputmode="decimal"
+                      min="0"
+                      max="100"
+                      step="1"
+                      value="15"
+                      aria-describedby="hint-stockout-uplift error-stockout-uplift"
+                    >
+                    <span class="field-hint" id="hint-stockout-uplift"
+                      >Applied only to historical days marked Sold Out early
+                      (illustrative estimate, not observed demand).</span
+                    >
+                    <span
+                      class="field-error"
+                      id="error-stockout-uplift"
+                      role="alert"
+                      hidden
+                    ></span>
+                  </div>
+                </div>
+              </fieldset>
+
+              <fieldset class="calc-fieldset">
+                <legend>3. Unit economics &amp; bake quantity</legend>
+                <div class="field-grid">
+                  <div class="calc-field">
+                    <label for="selling-price">Selling price (USD)</label>
+                    <input
+                      id="selling-price"
+                      name="sellingPrice"
+                      type="number"
+                      inputmode="decimal"
+                      min="0.01"
+                      max="500"
+                      step="0.05"
+                      value="4.75"
+                      aria-describedby="hint-selling-price error-selling-price"
+                    >
+                    <span class="field-hint" id="hint-selling-price"
+                      >Retail price per unit sold fresh.</span
+                    >
+                    <span
+                      class="field-error"
+                      id="error-selling-price"
+                      role="alert"
+                      hidden
+                    ></span>
+                  </div>
+
+                  <div class="calc-field">
+                    <label for="variable-cost">Variable cost (USD)</label>
+                    <input
+                      id="variable-cost"
+                      name="variableCost"
+                      type="number"
+                      inputmode="decimal"
+                      min="0"
+                      max="500"
+                      step="0.05"
+                      value="1.15"
+                      aria-describedby="hint-variable-cost error-variable-cost"
+                    >
+                    <span class="field-hint" id="hint-variable-cost"
+                      >Ingredients + packaging per unit baked.</span
+                    >
+                    <span
+                      class="field-error"
+                      id="error-variable-cost"
+                      role="alert"
+                      hidden
+                    ></span>
+                  </div>
+
+                  <div class="calc-field">
+                    <label for="salvage-value"
+                      >Salvage / day-old value (USD)</label
+                    >
+                    <input
+                      id="salvage-value"
+                      name="salvageValue"
+                      type="number"
+                      inputmode="decimal"
+                      min="0"
+                      max="500"
+                      step="0.05"
+                      value="0"
+                      aria-describedby="hint-salvage-value error-salvage-value"
+                    >
+                    <span class="field-hint" id="hint-salvage-value"
+                      >Recovery per unsold unit (must be ≤ cost and
+                      price).</span
+                    >
+                    <span
+                      class="field-error"
+                      id="error-salvage-value"
+                      role="alert"
+                      hidden
+                    ></span>
+                  </div>
+
+                  <div class="calc-field">
+                    <label for="risk-tolerance">Risk tolerance</label>
+                    <select id="risk-tolerance" name="riskTolerance">
+                      <option value="profit-optimal" selected>
+                        Profit-optimal (critical fractile)
+                      </option>
+                      <option value="conservative">
+                        Conservative (cap waste risk)
+                      </option>
+                      <option value="high-availability">
+                        High availability (full display)
+                      </option>
+                    </select>
+                    <span class="field-hint"
+                      >Adjusts target service level against waste.</span
+                    >
+                  </div>
+
+                  <div class="calc-field calc-field--full">
+                    <label for="bake-quantity"
+                      >Your planned bake quantity (units)</label
+                    >
+                    <div class="bake-inline-row">
+                      <input
+                        id="bake-quantity"
+                        name="bakeQuantity"
+                        type="number"
+                        inputmode="numeric"
+                        min="0"
+                        max="2000"
+                        step="1"
+                        value="84"
+                        aria-describedby="hint-bake-quantity error-bake-quantity"
+                      >
+                      <button
+                        type="button"
+                        class="scenario-btn"
+                        data-action="use-recommended"
+                      >
+                        Use recommended
+                      </button>
+                    </div>
+                    <span class="field-hint" id="hint-bake-quantity"
+                      >Test any custom bake quantity to see expected waste,
+                      sellout risk, and profit impact.</span
+                    >
+                    <span
+                      class="field-error"
+                      id="error-bake-quantity"
+                      role="alert"
+                      hidden
+                    ></span>
+                  </div>
+                </div>
+              </fieldset>
+
+              <div class="calc-form-actions">
+                <button type="submit" class="button primary">
+                  Recalculate bake sheet
+                </button>
+              </div>
+            </form>
+
+            <section class="results-panel" aria-labelledby="results-heading">
+              <h2 id="results-heading">Tomorrow’s bake-sheet economics</h2>
+              <p class="calc-panel-intro">
+                Exact discrete expected values over the modeled demand
+                distribution (synthetic history &amp; illustrative unit costs).
+              </p>
+
+              <div class="verdict-box">
+                <span
+                  class="verdict-badge"
+                  data-output="verdict-badge"
+                  data-verdict-state="positive"
+                  >High-margin buffer pays off</span
+                >
+                <p class="verdict-summary" data-output="verdict-summary">
+                  Each sold croissant contributes $3.60 while an unsold unit
+                  costs $1.15 (75.8% critical fractile), so baking above the
+                  average demand improves expected profit.
+                </p>
+              </div>
+
+              <div
+                class="notice-banner"
+                data-insufficient-banner
+                role="status"
+                hidden
+              >
+                <strong>Insufficient same-weekday history — fallback active</strong>
+                <span data-output="insufficient-note"></span>
+              </div>
+
+              <div
+                class="notice-banner"
+                data-censoring-banner
+                role="status"
+              >
+                <strong>Stockout-censored days detected in history</strong>
+                <span data-output="censoring-note"
+                  >2 of 4 comparable Saturdays sold out early. Raw POS average
+                  understates unconstrained demand.</span
+                >
+              </div>
+
+              <div class="kpi-grid">
+                <div class="kpi-card kpi-card--highlight">
+                  <p class="kpi-label">Recommended bake quantity</p>
+                  <p class="kpi-value" data-output="recommended-bake">
+                    84 units
+                  </p>
+                  <p class="kpi-sub">
+                    Planned: <span data-output="planned-bake">84 units</span> ·
+                    Fractile:
+                    <span data-output="critical-fractile">75.8%</span>
+                  </p>
+                </div>
+
+                <div class="kpi-card">
+                  <p class="kpi-label">Expected net profit (planned)</p>
+                  <p class="kpi-value" data-output="expected-profit">$276.18</p>
+                  <p class="kpi-sub">
+                    Profit-optimal:
+                    <span data-output="optimal-profit">$276.18</span>
+                  </p>
+                </div>
+
+                <div class="kpi-card">
+                  <p class="kpi-label">Modeled demand baseline</p>
+                  <p class="kpi-value" data-output="forecast-mean">
+                    79.6 units
+                  </p>
+                  <p class="kpi-sub">
+                    Naive POS avg:
+                    <span data-output="naive-mean">74 units</span> · Spread:
+                    <span data-output="forecast-std">±6.9 units</span>
+                  </p>
+                </div>
+
+                <div class="kpi-card">
+                  <p class="kpi-label">Expected waste vs. sellout</p>
+                  <p class="kpi-value" data-output="expected-waste">5.5 units</p>
+                  <p class="kpi-sub">
+                    Sellout risk:
+                    <span data-output="stockout-prob">23.6%</span> · Waste risk:
+                    <span data-output="waste-prob">71.7%</span>
+                  </p>
+                </div>
+              </div>
+
+              <div class="breakdown-block">
+                <h3>Unit economics &amp; expected daily ledger</h3>
+                <dl class="ledger">
+                  <div>
+                    <dt>Underage cost (lost margin per missed sale)</dt>
+                    <dd data-output="underage-cost">$3.60</dd>
+                  </div>
+                  <div>
+                    <dt>Overage cost (net loss per unsold unit)</dt>
+                    <dd data-output="overage-cost">$1.15</dd>
+                  </div>
+                  <div>
+                    <dt>Expected units sold / expected revenue</dt>
+                    <dd>
+                      <span data-output="expected-sold">78.5 units</span> ·
+                      <span data-output="expected-revenue">$372.78</span>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Expected salvage recovery</dt>
+                    <dd data-output="expected-salvage">$0.00</dd>
+                  </div>
+                  <div>
+                    <dt>Total variable production cost (planned bake)</dt>
+                    <dd data-output="production-cost">$96.60</dd>
+                  </div>
+                  <div>
+                    <dt>
+                      Expected stockout opportunity cost (separate, not
+                      double-counted)
+                    </dt>
+                    <dd>
+                      <span data-output="expected-lost">1.1 units</span> missed ·
+                      <span data-output="opportunity-cost">$3.85</span>
+                    </dd>
+                  </div>
+                </dl>
+              </div>
+
+              <div class="breakdown-block">
+                <h3>
+                  3 bake plans × 3 demand scenarios (Low 25% · Base 50% · High
+                  25%)
+                </h3>
+                <section
+                  class="table-scroll"
+                  tabindex="0"
+                  aria-label="Bake quantity scenario comparison matrix"
+                >
+                  <table class="sensitivity-table matrix-table">
+                    <caption class="sr-only">
+                      Expected net profit across Conservative, Recommended, and
+                      Aggressive bake quantities under Low (25%), Base (50%),
+                      and High (25%) demand scenarios
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">Bake plan</th>
+                        <th scope="col">Low (25%)</th>
+                        <th scope="col">Base (50%)</th>
+                        <th scope="col">High (25%)</th>
+                        <th scope="col">Weighted E[Profit]</th>
+                      </tr>
+                    </thead>
+                    <tbody data-matrix-body>
+                      <tr>
+                        <td>Conservative (74)</td>
+                        <td>$256.90</td>
+                        <td>$266.40</td>
+                        <td>$266.40</td>
+                        <td>$264.03</td>
+                      </tr>
+                      <tr>
+                        <td>Recommended (84)</td>
+                        <td>$245.40</td>
+                        <td>$283.40</td>
+                        <td>$302.40</td>
+                        <td>$278.65</td>
+                      </tr>
+                      <tr>
+                        <td>Aggressive (87)</td>
+                        <td>$241.95</td>
+                        <td>$279.95</td>
+                        <td>$313.20</td>
+                        <td>
+                          $278.76
+                          <span class="status-pill status-pill--best">Best</span>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </section>
+              </div>
+
+              <div class="breakdown-block">
+                <h3>Historical comparable days (synthetic POS log)</h3>
+                <section
+                  class="table-scroll"
+                  tabindex="0"
+                  aria-label="Synthetic historical bakery sales"
+                >
+                  <table class="sensitivity-table matrix-table">
+                    <caption class="sr-only">
+                      Comparable historical days from the synthetic bakery
+                      dataset showing baked units, sold units, stockout
+                      censoring status, and adjusted demand
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">Date</th>
+                        <th scope="col">Baked</th>
+                        <th scope="col">Sold</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Used in forecast</th>
+                      </tr>
+                    </thead>
+                    <tbody data-history-body>
+                      <tr>
+                        <td>2026-10-10</td>
+                        <td>74</td>
+                        <td>72</td>
+                        <td>
+                          <span class="status-pill status-pill--open"
+                            >Sold through close</span
+                          >
+                        </td>
+                        <td>72</td>
+                      </tr>
+                      <tr>
+                        <td>2026-10-17</td>
+                        <td>72</td>
+                        <td>72</td>
+                        <td>
+                          <span class="status-pill status-pill--censored"
+                            >Sold out 11:15 AM</span
+                          >
+                        </td>
+                        <td>82.8</td>
+                      </tr>
+                      <tr>
+                        <td>2026-10-24</td>
+                        <td>76</td>
+                        <td>76</td>
+                        <td>
+                          <span class="status-pill status-pill--censored"
+                            >Sold out 11:40 AM</span
+                          >
+                        </td>
+                        <td>87.4</td>
+                      </tr>
+                      <tr>
+                        <td>2026-10-31</td>
+                        <td>80</td>
+                        <td>76</td>
+                        <td>
+                          <span class="status-pill status-pill--open"
+                            >Sold through close</span
+                          >
+                        </td>
+                        <td>76</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </section>
+
+                <dl class="backtest-strip">
+                  <div class="breakeven-stat">
+                    <dt>Same-weekday backtest MAE</dt>
+                    <dd data-output="backtest-weekday-mae">2.7 units</dd>
+                  </div>
+                  <div class="breakeven-stat">
+                    <dt>Recent-7-day backtest MAE</dt>
+                    <dd data-output="backtest-recent-mae">9.3 units</dd>
+                  </div>
+                  <div class="breakeven-stat">
+                    <dt>Uncensored days scored</dt>
+                    <dd data-output="backtest-scored-days">7 days</dd>
+                  </div>
+                </dl>
+
+                <p class="formula-trace" data-output="formula-trace">
+                  Unit margin: $4.75 − $1.15 = $3.60 underage vs. $1.15 − $0.00 = $1.15 overage → critical fractile 75.8%
+                </p>
+              </div>
+
+              <p
+                class="sr-only"
+                aria-live="polite"
+                data-output="results-status"
+              >
+                Synthetic Saturday Butter Croissant forecast loaded.
+              </p>
+            </section>
+          </div>
+        </section>
+
+        <div class="artifact-body wrap">
+          <section
+            class="artifact-section"
+            id="visual-explainers"
+            aria-labelledby="visuals-title"
+          >
+            <p class="artifact-section-label">01 / Two core traps</p>
+            <div class="artifact-content">
+              <h2 id="visuals-title">
+                Why sold-out POS counts hide demand—and why baking more can lose
+                money.
+              </h2>
+              <p>
+                Two simple visual truths drive almost every daily bake-sheet
+                mistake: POS totals stop counting the moment a tray empties, and
+                different pastries carry completely opposite waste-versus-margin
+                tradeoffs.
+              </p>
+              <div class="diagram-stack">
+                <figure class="artifact-diagram">
+                  <svg
+                    viewBox="0 0 880 300"
+                    role="img"
+                    aria-labelledby="censor-svg-title censor-svg-desc"
+                  >
+                    <title id="censor-svg-title">
+                      Stockout-censored POS sales versus unobserved true demand
+                      across four Saturdays
+                    </title>
+                    <desc id="censor-svg-desc">
+                      Bar chart showing four synthetic Saturdays: on two
+                      Saturdays the bakery baked 72 and 76 croissants and sold
+                      out before noon, capping POS sales at the bake limit while
+                      dashed bars above show unobserved walk-in demand; naive
+                      POS averaging pulls next Saturday's forecast down.
+                    </desc>
+                    <rect width="880" height="300" rx="6" fill="#f8f7f2" />
+                    <text
+                      x="30"
+                      y="36"
+                      font-size="11"
+                      font-weight="700"
+                      letter-spacing="1.2"
+                      fill="#54645b"
+                    >
+                      TRAP 1 · STOCKOUT CENSORING IN POS HISTORY (ILLUSTRATIVE
+                      SATURDAYS)
+                    </text>
+
+                    <!-- Baseline axis -->
+                    <line
+                      x1="64"
+                      y1="234"
+                      x2="580"
+                      y2="234"
+                      stroke="#b8c2b3"
+                      stroke-width="1.5"
+                    />
+                    <text x="52" y="238" text-anchor="end" font-size="11" fill="#54645b">
+                      0
+                    </text>
+                    <line
+                      x1="64"
+                      y1="154"
+                      x2="580"
+                      y2="154"
+                      stroke="#e2e6dc"
+                      stroke-dasharray="4 4"
+                    />
+                    <text x="52" y="158" text-anchor="end" font-size="11" fill="#54645b">
+                      50
+                    </text>
+                    <line
+                      x1="64"
+                      y1="74"
+                      x2="580"
+                      y2="74"
+                      stroke="#e2e6dc"
+                      stroke-dasharray="4 4"
+                    />
+                    <text x="52" y="78" text-anchor="end" font-size="11" fill="#54645b">
+                      100
+                    </text>
+
+                    <!-- Sat 1: Baked 72, Sold 72 (Censored) -->
+                    <rect
+                      x="96"
+                      y="102"
+                      width="78"
+                      height="17"
+                      rx="3"
+                      fill="#fbf2d9"
+                      stroke="#7c4a03"
+                      stroke-dasharray="4 3"
+                    />
+                    <rect
+                      x="96"
+                      y="119"
+                      width="78"
+                      height="115"
+                      rx="3"
+                      fill="#173f35"
+                    />
+                    <text
+                      x="135"
+                      y="95"
+                      text-anchor="middle"
+                      font-size="10.5"
+                      font-weight="700"
+                      fill="#7c4a03"
+                    >
+                      Unobserved?
+                    </text>
+                    <text
+                      x="135"
+                      y="182"
+                      text-anchor="middle"
+                      font-size="12"
+                      font-weight="700"
+                      fill="#ffffff"
+                    >
+                      72 sold
+                    </text>
+                    <text
+                      x="135"
+                      y="254"
+                      text-anchor="middle"
+                      font-size="11.5"
+                      font-weight="600"
+                      fill="#243c34"
+                    >
+                      Wk 1 Sat
+                    </text>
+                    <text
+                      x="135"
+                      y="270"
+                      text-anchor="middle"
+                      font-size="10"
+                      fill="#7c4a03"
+                    >
+                      Sold out 11:15
+                    </text>
+
+                    <!-- Sat 2: Baked 82, Sold 75 (Open) -->
+                    <rect
+                      x="220"
+                      y="114"
+                      width="78"
+                      height="120"
+                      rx="3"
+                      fill="#2c5848"
+                    />
+                    <text
+                      x="259"
+                      y="180"
+                      text-anchor="middle"
+                      font-size="12"
+                      font-weight="700"
+                      fill="#ffffff"
+                    >
+                      75 sold
+                    </text>
+                    <text
+                      x="259"
+                      y="254"
+                      text-anchor="middle"
+                      font-size="11.5"
+                      font-weight="600"
+                      fill="#243c34"
+                    >
+                      Wk 2 Sat
+                    </text>
+                    <text
+                      x="259"
+                      y="270"
+                      text-anchor="middle"
+                      font-size="10"
+                      fill="#54645b"
+                    >
+                      7 left (open)
+                    </text>
+
+                    <!-- Sat 3: Baked 76, Sold 76 (Censored) -->
+                    <rect
+                      x="344"
+                      y="94"
+                      width="78"
+                      height="18"
+                      rx="3"
+                      fill="#fbf2d9"
+                      stroke="#7c4a03"
+                      stroke-dasharray="4 3"
+                    />
+                    <rect
+                      x="344"
+                      y="112"
+                      width="78"
+                      height="122"
+                      rx="3"
+                      fill="#173f35"
+                    />
+                    <text
+                      x="383"
+                      y="87"
+                      text-anchor="middle"
+                      font-size="10.5"
+                      font-weight="700"
+                      fill="#7c4a03"
+                    >
+                      Unobserved?
+                    </text>
+                    <text
+                      x="383"
+                      y="178"
+                      text-anchor="middle"
+                      font-size="12"
+                      font-weight="700"
+                      fill="#ffffff"
+                    >
+                      76 sold
+                    </text>
+                    <text
+                      x="383"
+                      y="254"
+                      text-anchor="middle"
+                      font-size="11.5"
+                      font-weight="600"
+                      fill="#243c34"
+                    >
+                      Wk 3 Sat
+                    </text>
+                    <text
+                      x="383"
+                      y="270"
+                      text-anchor="middle"
+                      font-size="10"
+                      fill="#7c4a03"
+                    >
+                      Sold out 11:40
+                    </text>
+
+                    <!-- Sat 4: Baked 84, Sold 73 (Open) -->
+                    <rect
+                      x="468"
+                      y="117"
+                      width="78"
+                      height="117"
+                      rx="3"
+                      fill="#2c5848"
+                    />
+                    <text
+                      x="507"
+                      y="182"
+                      text-anchor="middle"
+                      font-size="12"
+                      font-weight="700"
+                      fill="#ffffff"
+                    >
+                      73 sold
+                    </text>
+                    <text
+                      x="507"
+                      y="254"
+                      text-anchor="middle"
+                      font-size="11.5"
+                      font-weight="600"
+                      fill="#243c34"
+                    >
+                      Wk 4 Sat
+                    </text>
+                    <text
+                      x="507"
+                      y="270"
+                      text-anchor="middle"
+                      font-size="10"
+                      fill="#54645b"
+                    >
+                      11 left (open)
+                    </text>
+
+                    <!-- Explanation callout panel -->
+                    <rect
+                      x="606"
+                      y="64"
+                      width="250"
+                      height="176"
+                      rx="5"
+                      fill="#ffffff"
+                      stroke="#d8ddd2"
+                    />
+                    <text
+                      x="624"
+                      y="92"
+                      font-size="12"
+                      font-weight="700"
+                      fill="#173f35"
+                    >
+                      Why naive POS averages fail
+                    </text>
+                    <text x="624" y="118" font-size="12" fill="#54645b">
+                      • POS records units sold, never
+                    </text>
+                    <text x="634" y="135" font-size="12" fill="#54645b">
+                      walk-ins who saw empty trays.
+                    </text>
+                    <text x="624" y="161" font-size="12" fill="#54645b">
+                      • Marking stockout days lets you
+                    </text>
+                    <text x="634" y="178" font-size="12" fill="#54645b">
+                      apply an explicit uplift—and
+                    </text>
+                    <text x="634" y="195" font-size="12" fill="#54645b">
+                      exclude them from error scoring.
+                    </text>
+                    <text
+                      x="624"
+                      y="222"
+                      font-size="11.5"
+                      font-weight="700"
+                      fill="#7c4a03"
+                    >
+                      Log daily bake count + sellout time.
+                    </text>
+                  </svg>
+                  <figcaption>
+                    A sellout does not prove demand stopped at inventory.
+                    Marking stockout-censored days prevents your forecast from
+                    anchoring on past under-baking.
+                  </figcaption>
+                </figure>
+
+                <figure class="artifact-diagram">
+                  <svg
+                    viewBox="0 0 880 250"
+                    role="img"
+                    aria-labelledby="margin-svg-title margin-svg-desc"
+                  >
+                    <title id="margin-svg-title">
+                      Margin asymmetry comparing Butter Croissant versus
+                      Seasonal Fruit Tart
+                    </title>
+                    <desc id="margin-svg-desc">
+                      Side-by-side comparison showing Butter Croissant earns
+                      $3.60 margin per unit vs $1.15 waste cost (75.8 percent
+                      critical fractile, favoring baking above average), while
+                      Seasonal Fruit Tart earns $2.60 margin vs $3.90 waste cost
+                      (40.0 percent critical fractile, where conservative baking
+                      below average earns more).
+                    </desc>
+                    <rect width="880" height="250" rx="6" fill="#f8f7f2" />
+                    <text
+                      x="30"
+                      y="36"
+                      font-size="11"
+                      font-weight="700"
+                      letter-spacing="1.2"
+                      fill="#54645b"
+                    >
+                      TRAP 2 · MARGIN ASYMMETRY (WHY HIGHER QUANTITY IS NOT
+                      ALWAYS BETTER)
+                    </text>
+
+                    <!-- Left card: Croissant -->
+                    <rect
+                      x="30"
+                      y="56"
+                      width="398"
+                      height="170"
+                      rx="5"
+                      fill="#ffffff"
+                      stroke="#b8c2b3"
+                    />
+                    <rect
+                      x="30"
+                      y="56"
+                      width="8"
+                      height="170"
+                      rx="2"
+                      fill="#173f35"
+                    />
+                    <text
+                      x="54"
+                      y="84"
+                      font-size="14"
+                      font-weight="700"
+                      fill="#173f35"
+                    >
+                      Butter Croissant · Critical Fractile 75.8%
+                    </text>
+                    <text x="54" y="106" font-size="12" fill="#54645b">
+                      Price $4.75 · Cost $1.15 · Salvage $0.00
+                    </text>
+                    <rect
+                      x="54"
+                      y="124"
+                      width="260"
+                      height="24"
+                      rx="3"
+                      fill="#173f35"
+                    />
+                    <text
+                      x="64"
+                      y="140"
+                      font-size="11.5"
+                      font-weight="700"
+                      fill="#ffffff"
+                    >
+                      Missed sale hurts: -$3.60 margin
+                    </text>
+                    <rect
+                      x="54"
+                      y="156"
+                      width="84"
+                      height="24"
+                      rx="3"
+                      fill="#ddeb9c"
+                      stroke="#173f35"
+                    />
+                    <text
+                      x="148"
+                      y="172"
+                      font-size="11.5"
+                      font-weight="700"
+                      fill="#243c34"
+                    >
+                      Unsold waste: -$1.15
+                    </text>
+                    <text
+                      x="54"
+                      y="206"
+                      font-size="12"
+                      font-weight="700"
+                      fill="#173f35"
+                    >
+                      → Bake ABOVE average demand to capture upside.
+                    </text>
+
+                    <!-- Right card: Fruit Tart -->
+                    <rect
+                      x="452"
+                      y="56"
+                      width="398"
+                      height="170"
+                      rx="5"
+                      fill="#fffafa"
+                      stroke="#cfa5a5"
+                    />
+                    <rect
+                      x="452"
+                      y="56"
+                      width="8"
+                      height="170"
+                      rx="2"
+                      fill="#8b1e1f"
+                    />
+                    <text
+                      x="476"
+                      y="84"
+                      font-size="14"
+                      font-weight="700"
+                      fill="#8b1e1f"
+                    >
+                      Seasonal Fruit Tart · Critical Fractile 40.0%
+                    </text>
+                    <text x="476" y="106" font-size="12" fill="#54645b">
+                      Price $6.50 · Cost $3.90 · Salvage $0.00
+                    </text>
+                    <rect
+                      x="476"
+                      y="124"
+                      width="180"
+                      height="24"
+                      rx="3"
+                      fill="#2c5848"
+                    />
+                    <text
+                      x="486"
+                      y="140"
+                      font-size="11.5"
+                      font-weight="700"
+                      fill="#ffffff"
+                    >
+                      Missed sale: -$2.60 margin
+                    </text>
+                    <rect
+                      x="476"
+                      y="156"
+                      width="270"
+                      height="24"
+                      rx="3"
+                      fill="#8b1e1f"
+                    />
+                    <text
+                      x="486"
+                      y="172"
+                      font-size="11.5"
+                      font-weight="700"
+                      fill="#ffffff"
+                    >
+                      Unsold waste hurts MORE: -$3.90
+                    </text>
+                    <text
+                      x="476"
+                      y="206"
+                      font-size="12"
+                      font-weight="700"
+                      fill="#8b1e1f"
+                    >
+                      → Bake CONSERVATIVELY below average; extra trays lose
+                      money.
+                    </text>
+                  </svg>
+                  <figcaption>
+                    Select <em>Seasonal Fruit Tart</em> above to test the
+                    conservative-bake counterexample directly in the payoff
+                    matrix.
+                  </figcaption>
+                </figure>
+              </div>
+            </div>
+          </section>
+
+          <section
+            class="artifact-section"
+            id="methodology"
+            aria-labelledby="methodology-title"
+          >
+            <p class="artifact-section-label">02 / Formulas &amp; backtest</p>
+            <div class="artifact-content">
+              <h2 id="methodology-title">
+                No double-counted costs, no future-data leakage.
+              </h2>
+              <p>
+                Every expected value is summed directly over an explicit
+                discrete demand distribution around the selected baseline—never
+                treating unsold pastries as revenue and never deducting lost
+                opportunity twice.
+              </p>
+              <ul class="formula-list">
+                <li>
+                  <strong>Single-day net contribution (exact accounting)</strong>
+                  <code
+                    >min(Q, D) × Price + max(0, Q − D) × Salvage − Q ×
+                    VariableCost</code
+                  >
+                </li>
+                <li>
+                  <strong>Stockout opportunity cost (reported separately)</strong>
+                  <code>max(0, D − Q) × max(0, Price − VariableCost)</code>
+                </li>
+                <li>
+                  <strong>Newsvendor critical fractile (target service
+                  level)</strong>
+                  <code
+                    >(Price − VariableCost) ÷ ((Price − VariableCost) +
+                    (VariableCost − Salvage))</code
+                  >
+                </li>
+                <li>
+                  <strong>Leakage-free walk-forward backtest</strong>
+                  <code
+                    >For day t, forecast uses strictly history[0..t−1]; error
+                    (MAE) is scored only on uncensored days where true demand
+                    was observed.</code
+                  >
+                </li>
+              </ul>
+            </div>
+          </section>
+
+          <section
+            class="artifact-section"
+            id="implementation-guide"
+            aria-labelledby="guide-title"
+          >
+            <p class="artifact-section-label">
+              03 / Real bakery implementation guide
+            </p>
+            <div class="artifact-content">
+              <h2 id="guide-title">
+                How an actual bakery goes from POS exports to a reliable morning
+                bake sheet.
+              </h2>
+              <p>
+                You do not need an expensive AI subscription to improve daily
+                bake quantities. Start with clean data and an explainable
+                baseline first:
+              </p>
+              <ol class="blueprint-steps">
+                <li>
+                  <strong
+                    >Step 1 · Export 8–12 weeks of daily item sales + start a
+                    20-second stockout log</strong
+                  >
+                  <p>
+                    Pull daily item counts from Square, Toast, or Clover. Add
+                    two columns your POS does not track automatically:
+                    <strong>units baked</strong> and
+                    <strong>time sold out</strong> (or end-of-day leftovers).
+                    Without those two columns, no model can separate true demand
+                    from past stockouts.
+                  </p>
+                </li>
+                <li>
+                  <strong
+                    >Step 2 · Strip out pre-orders, catering, holidays, and
+                    promotions</strong
+                  >
+                  <p>
+                    Keep regular walk-in counter demand separate from a
+                    60-pastry office catering order, holiday weekends, or
+                    one-off social promotions. Add confirmed pre-orders back on
+                    top of the walk-in bake plan.
+                  </p>
+                </li>
+                <li>
+                  <strong
+                    >Step 3 · Benchmark a simple same-weekday baseline before
+                    adding complexity</strong
+                  >
+                  <p>
+                    Run a walk-forward backtest comparing same-weekday trailing
+                    averages against your current gut-feel bake sheet on
+                    uncensored days. Only add weather, local event calendars, or
+                    advanced models if they beat that simple baseline out of
+                    sample.
+                  </p>
+                </li>
+                <li>
+                  <strong
+                    >Step 4 · Minimum 4-week parallel validation plan</strong
+                  >
+                  <p>
+                    For 4 weeks, print the baseline suggestion beside the head
+                    baker’s own sheet for 5 top items. Track three numbers:
+                    uncensored forecast MAE, end-of-day waste %, and stockouts
+                    before noon. Adjust tray batch sizes (e.g., multiples of 12)
+                    and keep the baker in charge of final overrides.
+                  </p>
+                </li>
+              </ol>
+            </div>
+          </section>
+
+          <section class="artifact-section" aria-labelledby="limits-title">
+            <p class="artifact-section-label">
+              04 / Synthetic-data limitations
+            </p>
+            <div class="artifact-content">
+              <h2 id="limits-title">
+                What this simulator demonstrates—and what it cannot know.
+              </h2>
+              <p>
+                <strong>Evidence state: Synthetic test.</strong> All 28-day POS
+                tables, stockout timestamps, and costs are fictional examples
+                designed to make censoring bias and margin asymmetry concrete.
+                Nothing here claims measured waste reduction or profit gains for
+                a real bakery.
+              </p>
+              <ul class="artifact-list">
+                <li>
+                  <strong>Censoring uplift is an assumption:</strong> Adding 15%
+                  to sold-out days is a transparent placeholder. Real shops
+                  should calibrate uplift by noting <em>how early</em> trays
+                  emptied (10:00 AM vs. 2:30 PM).
+                </li>
+                <li>
+                  <strong>Batch sizes &amp; cross-item substitution:</strong>
+                  Real ovens bake in pan multiples (12, 18, 24), and customers
+                  sometimes buy a scone when croissants sell out. Neither effect
+                  is modeled here.
+                </li>
+                <li>
+                  <strong>Fixed labor &amp; oven capacity excluded:</strong>
+                  Only per-unit variable costs and salvage recovery enter the
+                  ledger.
+                </li>
+              </ul>
+            </div>
+          </section>
+        </div>
+
+        <section class="artifact-cta wrap" aria-labelledby="bakery-cta-title">
+          <p class="eyebrow">Next step</p>
+          <h2 id="bakery-cta-title">
+            Want a daily prep planner built from <em>your real POS data?</em>
+          </h2>
+          <p>
+            Share a sample CSV export and your top 5 perishable items. We build
+            lightweight, client-owned planning tools that sit in your own
+            accounts—starting with an honest baseline test against your actual
+            sales.
+          </p>
+          <div class="actions">
+            <a class="button primary" href="/contact"
+              >Build a demand planner for your shop
+              <span aria-hidden="true">↗</span></a
+            >
+            <a class="text-link" href="/artifacts"
+              ><span aria-hidden="true">←</span> Back to Artifact Library</a
+            >
+          </div>
+        </section>
+      </article>
+    </main>
+    <footer class="wrap footer">
+      <a class="footer-brand" href="/">AI Small Business Guru</a>
+      <p>Practical technology. Ownership from the start.</p>
+      <!-- AISBG_DEPLOY_FOOTER version="2026.11.28.1" bump="Update this version whenever this file changes in a commit." --><small
+        >Version 2026.11.28.1</small
+      >
+    </footer>
+  </body>
+</html>

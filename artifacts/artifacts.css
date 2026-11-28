@@ -1048,7 +1048,7 @@
   border-radius: 4px;
   background: #fdfdf9;
 }
-.blueprint-steps strong {
+.blueprint-steps li > strong {
   display: block;
   font-size: 15px;
   color: var(--ink);
@@ -1071,6 +1071,95 @@
   margin-top: 12px;
   max-width: 680px;
   color: var(--muted);
+}
+
+/* 3d. OBOPOA-002 Bakery simulator, select controls, censoring badges & payoff matrix */
+.calc-field select {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1px solid #b8c2b3;
+  border-radius: 3px;
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+}
+.calc-field select:focus-visible {
+  outline: 3px solid #a46720;
+  outline-offset: 2px;
+  border-color: var(--green);
+}
+.bake-inline-row {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+.bake-inline-row input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.bake-inline-row button {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+.notice-banner {
+  margin-top: 16px;
+  padding: 13px 16px;
+  border: 1px solid #d6c59a;
+  border-left: 4px solid #7c4a03;
+  border-radius: 4px;
+  background: #fbf8ee;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #4b3105;
+}
+.notice-banner[hidden] {
+  display: none;
+}
+.notice-banner strong {
+  display: block;
+  margin-bottom: 3px;
+  color: #6b3f02;
+}
+.status-pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.status-pill--censored {
+  background: #fbf2d9;
+  color: #6b3f02;
+}
+.status-pill--open {
+  background: #e6efe2;
+  color: #173f35;
+}
+.status-pill--best {
+  background: var(--green);
+  color: var(--white);
+  margin-left: 4px;
+  vertical-align: middle;
+}
+.backtest-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+.matrix-table th,
+.matrix-table td {
+  padding: 8px 7px;
+  font-size: 12px;
+}
+.diagram-stack {
+  display: grid;
+  gap: 24px;
+  margin-top: 20px;
 }
 
 .sr-only {
@@ -1215,7 +1304,8 @@
   .compare-grid,
   .breakeven-grid,
   .draft-section-grid,
-  .draft-fields > div {
+  .draft-fields > div,
+  .backtest-strip {
     grid-template-columns: 1fr;
   }
   .calc-panel,

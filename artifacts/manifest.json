@@ -35,6 +35,32 @@
       }
     },
     {
+      "slug": "bakery-demand-forecast",
+      "title": "OBOPOA-002: The Bakery — How Much Should We Bake Tomorrow?",
+      "shortTitle": "The Bakery (OBOPOA-002)",
+      "series": "One Business. One Problem. One Automation.",
+      "seriesCode": "OBOPOA-002",
+      "category": "Inventory & Demand Planning",
+      "evidenceLevel": "synthetic-test",
+      "evidenceLabel": "Synthetic test · Forecast demo",
+      "summary": "Interactive bakery demand forecasting and bake-quantity simulator using a 4-week synthetic POS dataset—accounting for stockout-censored sales, unit-margin waste tradeoffs, and why baking more is not always more profitable.",
+      "canonicalPath": "/artifacts/bakery-demand-forecast",
+      "canonicalUrl": "https://aismallbizguru.com/artifacts/bakery-demand-forecast",
+      "publishedDate": "2026-11-28",
+      "updatedDate": "2026-11-28",
+      "assumptionsSummary": "Uses a 28-day fictional bakery sales dataset, deterministic statistical baselines (not machine learning), and explicit illustrative unit economics. Not measured shop results.",
+      "social": {
+        "ogImage": "https://aismallbizguru.com/artifacts/bakery-demand-forecast/social/og.png",
+        "ogImageAlt": "AI Small Business Guru — OBOPOA-002 The Bakery: interactive daily bake-quantity simulator handling stockout-censored sales and waste vs. stockout economics.",
+        "ogWidth": 1200,
+        "ogHeight": 630,
+        "xImage": "https://aismallbizguru.com/artifacts/bakery-demand-forecast/social/x.png",
+        "xImageAlt": "AI Small Business Guru — OBOPOA-002 The Bakery demand forecasting and bake-quantity simulator with synthetic 4-week POS data and transparent newsvendor math.",
+        "xWidth": 1200,
+        "xHeight": 675
+      }
+    },
+    {
       "slug": "model-routing-economics",
       "title": "Model Routing Economics Calculator",
       "shortTitle": "Model Routing Economics",
