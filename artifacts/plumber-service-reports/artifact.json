@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "slug": "plumber-service-reports",
+  "title": "OBOPOA-001: The Plumber — From Job-Site Notes to Reviewed Service Reports",
+  "shortTitle": "The Plumber (OBOPOA-001)",
+  "series": "One Business. One Problem. One Automation.",
+  "seriesCode": "OBOPOA-001",
+  "status": "published",
+  "evidenceLevel": "synthetic-test",
+  "evidenceLabel": "Synthetic test · Browser demo",
+  "category": "Field Service & Operations",
+  "summary": "Interactive synthetic demonstration turning a technician's 60-second job-site note into a structured service report, materials checklist, and customer follow-up draft—with mandatory human review, explicit unknown fields, and zero auto-sending.",
+  "canonicalPath": "/artifacts/plumber-service-reports",
+  "publishedDate": "2026-11-28",
+  "updatedDate": "2026-11-28",
+  "assumptionsSummary": "Uses clearly labeled synthetic service-call notes and deterministic browser extraction (not a live AI model) to demonstrate the review-first workflow; calculator figures are illustrative examples, not measured shop savings.",
+  "ctaLabel": "Explore this workflow for your shop",
+  "social": {
+    "ogTitle": "OBOPOA-001: The Plumber — Reviewed Service Reports | AI Small Business Guru",
+    "ogDescription": "Turn a 60-second job-site note into a structured service report, materials list, and follow-up draft—with explicit unknowns, contradiction checks, and mandatory human approval.",
+    "xTitle": "OBOPOA-001: Turn 60-second plumber notes into reviewed service reports",
+    "xDescription": "Interactive synthetic demo: structured draft extraction, explicit unknown/contradiction checks, mandatory human approval gate, and transparent shop economics.",
+    "cardEyebrow": "One Business. One Problem. One Automation. · OBOPOA-001",
+    "cardHeadline": "The Plumber: Reviewed Service Reports",
+    "cardSubheadline": "From 60-second job-site notes to structured drafts—with explicit unknowns, contradiction checks, and mandatory human approval.",
+    "cardMetrics": [
+      { "label": "Evidence state", "value": "Synthetic test · Demo" },
+      { "label": "Guardrail", "value": "Mandatory human approval" },
+      { "label": "External sends", "value": "None · 100% local" }
+    ],
+    "ogImage": "/artifacts/plumber-service-reports/social/og.png",
+    "ogImageAlt": "AI Small Business Guru — OBOPOA-001 The Plumber: turn 60-second job-site notes into reviewed service reports with explicit unknowns and mandatory human approval.",
+    "ogWidth": 1200,
+    "ogHeight": 630,
+    "xImage": "/artifacts/plumber-service-reports/social/x.png",
+    "xImageAlt": "AI Small Business Guru — OBOPOA-001 The Plumber interactive synthetic workflow demo featuring review-first service report drafting and zero auto-sending.",
+    "xWidth": 1200,
+    "xHeight": 675
+  },
+  "publishFiles": [
+    "index.html",
+    "demo.js",
+    "social/og.png",
+    "social/x.png"
+  ]
+}

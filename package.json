@@ -7,7 +7,7 @@
     "build": "node scripts/build.mjs",
     "artifacts:manifest": "node scripts/artifacts-lib.mjs --write-manifest",
     "render:cards": "node scripts/render-social-cards.mjs",
-    "check": "html-validate index.html 404.html getting-started.html contact.html work.html work/worth-looking-up.html work/fruiting-forecast.html artifacts/index.html artifacts/ai-subscription-roi/index.html artifacts/model-routing-economics/index.html && node scripts/check.mjs && node --test tests/routing.node.mjs tests/contact.node.mjs tests/artifacts-build.node.mjs tests/roi-calculator.node.mjs tests/model-routing.node.mjs",
+    "check": "html-validate index.html 404.html getting-started.html contact.html work.html work/worth-looking-up.html work/fruiting-forecast.html artifacts/index.html artifacts/ai-subscription-roi/index.html artifacts/model-routing-economics/index.html artifacts/plumber-service-reports/index.html && node scripts/check.mjs && node --test tests/routing.node.mjs tests/contact.node.mjs tests/artifacts-build.node.mjs tests/roi-calculator.node.mjs tests/model-routing.node.mjs tests/plumber-demo.node.mjs",
     "test": "playwright test",
     "preview": "python3 -m http.server 8000 --directory dist",
     "deploy": "wrangler deploy --config wrangler.json --no-x-provision",

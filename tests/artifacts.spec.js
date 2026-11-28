@@ -59,6 +59,14 @@ const artifactPages = [
     ogImage: "/artifacts/model-routing-economics/social/og.png",
     xImage: "/artifacts/model-routing-economics/social/x.png",
   },
+  {
+    slug: "plumber-service-reports",
+    path: "/artifacts/plumber-service-reports",
+    heading: "The Plumber:",
+    canonical: "https://aismallbizguru.com/artifacts/plumber-service-reports",
+    ogImage: "/artifacts/plumber-service-reports/social/og.png",
+    xImage: "/artifacts/plumber-service-reports/social/x.png",
+  },
 ];
 
 for (const width of [320, 390, 768, 1440]) {
@@ -339,7 +347,124 @@ test("Model Routing calculator contrasts external verification vs. self-grading,
   expect(interactionRequests).toEqual([]);
 });
 
-test("both artifact pages remain readable with JavaScript disabled", async ({
+test("OBOPOA-001 Plumber demo enforces unknowns, contradiction detection, mandatory approval gate, edit revocation, and shop economics with zero input telemetry", async ({
+  page,
+}) => {
+  const allRequests = [];
+  const interactionRequests = [];
+  let trackingInteractions = false;
+  page.on("request", (req) => {
+    const url = req.url();
+    allRequests.push(url);
+    if (
+      trackingInteractions &&
+      !url.includes("/cdn-cgi/rum") &&
+      !url.startsWith("https://analytics.aismallbizguru.com/collect") &&
+      !url.startsWith("https://static.cloudflareinsights.com/beacon.min.js")
+    ) {
+      interactionRequests.push(url);
+    }
+  });
+
+  await page.goto("./artifacts/plumber-service-reports");
+  const pageOrigin = new URL(page.url()).origin;
+  await page.waitForLoadState("load");
+  trackingInteractions = true;
+
+  // 1. Complete synthetic fixture: extracted fields present, pricing never invented, approval starts disabled
+  await expect(page.locator('[data-draft="customer-name"]')).toContainText(
+    "Jordan Ellis (Synthetic)",
+  );
+  await expect(page.locator('[data-draft="pricing-note"]')).toContainText(
+    /Not stated in note/i,
+  );
+  await expect(page.locator("#approve-draft-btn")).toBeDisabled();
+  await expect(page.locator("#copy-report-btn")).toBeDisabled();
+  await expect(page.locator("[data-contradiction-box]")).toBeHidden();
+
+  // Check all three review checkboxes -> approve locally -> copy buttons unlock
+  await page.locator("#confirm-facts").check();
+  await page.locator("#confirm-unknowns").check();
+  await page.locator("#confirm-manual-send").check();
+  await expect(page.locator("#approve-draft-btn")).toBeEnabled();
+  await page.locator("#approve-draft-btn").click();
+  await expect(page.locator('[data-approval="status-badge"]')).toHaveAttribute(
+    "data-approval-state",
+    "approved",
+  );
+  await expect(page.locator("#copy-report-btn")).toBeEnabled();
+  await expect(page.locator("#copy-followup-btn")).toBeEnabled();
+
+  // Editing the note immediately revokes approval!
+  await page
+    .locator("#technician-note")
+    .fill(
+      (await page.locator("#technician-note").inputValue()) +
+        "\nNote: Verified pilot stayed lit for 10 minutes.",
+    );
+  await expect(page.locator('[data-approval="status-badge"]')).not.toHaveAttribute(
+    "data-approval-state",
+    "approved",
+  );
+  await expect(page.locator("#copy-report-btn")).toBeDisabled();
+
+  // 2. Incomplete synthetic fixture: explicitly marks missing customer/address/materials
+  await page.getByRole("button", { name: /Incomplete note/ }).click();
+  await expect(page.locator('[data-draft="customer-name"]')).toHaveAttribute(
+    "data-missing",
+    "true",
+  );
+  await expect(page.locator('[data-draft="service-address"]')).toHaveAttribute(
+    "data-missing",
+    "true",
+  );
+  await expect(page.locator('[data-draft="customer-followup"]')).toContainText(
+    "[VERIFY:",
+  );
+
+  // 3. Contradictory synthetic fixture: surfaces contradiction box and requires extra confirmation checkbox
+  await page.getByRole("button", { name: /Contradictory note/ }).click();
+  await expect(page.locator("[data-contradiction-box]")).toBeVisible();
+  await expect(page.locator("#wrap-confirm-contradictions")).toBeVisible();
+  await page.locator("#confirm-facts").check();
+  await page.locator("#confirm-unknowns").check();
+  await page.locator("#confirm-manual-send").check();
+  // Still disabled until contradiction resolution is explicitly confirmed!
+  await expect(page.locator("#approve-draft-btn")).toBeDisabled();
+  await page.locator("#confirm-contradictions").check();
+  await expect(page.locator("#approve-draft-btn")).toBeEnabled();
+
+  // 4. Empty note handling: surfaces inline validation error and blocks approval
+  await page.getByRole("button", { name: "Clear note" }).click();
+  await expect(page.locator("#note-error")).toBeVisible();
+  await expect(page.locator("#approve-draft-btn")).toBeDisabled();
+
+  // 5. Shop economics calculator: default positive, low-volume preset negative, invalid input error
+  await expect(
+    page.locator('[data-econ-output="verdict-badge"]'),
+  ).toHaveAttribute("data-verdict-state", "positive");
+  await page.getByRole("button", { name: /Solo low-volume/ }).click();
+  await expect(
+    page.locator('[data-econ-output="verdict-badge"]'),
+  ).toHaveAttribute("data-verdict-state", "negative");
+  await page.locator("#econ-hourly-rate").fill("0");
+  await expect(page.locator("#econ-hourly-rate")).toHaveAttribute(
+    "aria-invalid",
+    "true",
+  );
+  await expect(page.locator("#error-econ-hourly-rate")).toBeVisible();
+  await expect(
+    page.locator('[data-econ-output="verdict-badge"]'),
+  ).toHaveAttribute("data-verdict-state", "invalid");
+
+  const unexpectedRequests = allRequests.filter(
+    (url) => !isPermittedPageRequest(url, pageOrigin),
+  );
+  expect(unexpectedRequests).toEqual([]);
+  expect(interactionRequests).toEqual([]);
+});
+
+test("all three artifact pages remain readable with JavaScript disabled", async ({
   browser,
 }) => {
   const baseUrl = (process.env.SITE_URL || "http://127.0.0.1:8176").replace(
@@ -371,6 +496,17 @@ test("both artifact pages remain readable with JavaScript disabled", async ({
   );
   await expect(page.locator("#infographic svg")).toBeVisible();
   await expect(page.locator("#methodology")).toBeVisible();
+
+  const plumberRes = await page.goto(
+    `${baseUrl}/artifacts/plumber-service-reports`,
+  );
+  expect(plumberRes.status()).toBe(200);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(
+    "The Plumber:",
+  );
+  await expect(page.locator("#workflow-infographic svg")).toBeVisible();
+  await expect(page.locator("#implementation-guide")).toBeVisible();
+  await expect(page.locator("#evaluation-rubric")).toBeVisible();
 
   await context.close();
 });
@@ -420,13 +556,14 @@ test("crawler-style HTTP GET receives initial-HTML social metadata, valid PNG ca
     expect(xDims).toEqual({ width: 1200, height: 675 });
   }
 
-  // Manifest is public and lists both published artifacts
+  // Manifest is public and lists all three published artifacts
   const manifestRes = await request.get("./artifacts/manifest.json");
   expect(manifestRes.status()).toBe(200);
   const manifest = await manifestRes.json();
   expect(manifest.artifacts.map((a) => a.slug)).toEqual([
     "ai-subscription-roi",
     "model-routing-economics",
+    "plumber-service-reports",
   ]);
 
   // Source-only files must NOT be published
@@ -435,6 +572,8 @@ test("crawler-style HTTP GET receives initial-HTML social metadata, valid PNG ca
     "/artifacts/ai-subscription-roi/methodology.md",
     "/artifacts/model-routing-economics/artifact.json",
     "/artifacts/model-routing-economics/methodology.md",
+    "/artifacts/plumber-service-reports/artifact.json",
+    "/artifacts/plumber-service-reports/methodology.md",
     "/AGENTS.md",
     "/BRANDING.md",
     "/README.md",
