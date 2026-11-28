@@ -27,6 +27,8 @@ const bakeryPage = readFileSync("artifacts/bakery-demand-forecast/index.html", "
 const bakeryJs = readFileSync("artifacts/bakery-demand-forecast/simulator.js", "utf8");
 const retailerPage = readFileSync("artifacts/retailer-inquiry-triage/index.html", "utf8");
 const retailerJs = readFileSync("artifacts/retailer-inquiry-triage/triage.js", "utf8");
+const landscaperPage = readFileSync("artifacts/landscaper-job-records/index.html", "utf8");
+const landscaperJs = readFileSync("artifacts/landscaper-job-records/reconciler.js", "utf8");
 const worker = readFileSync("site-worker.mjs", "utf8");
 const build = readFileSync("scripts/build.mjs", "utf8");
 const analyticsJs = readFileSync("analytics.js", "utf8");
@@ -380,6 +382,16 @@ assert(retailerPage.includes("not a live AI"), "Retailer artifact must explicitl
 assert(
   !/\bfetch\s*\(|XMLHttpRequest|sendBeacon|document\.cookie|localStorage|sessionStorage|navigator\.credentials|innerHTML|mailto:/.test(retailerJs),
   "Retailer triage demo must not perform network requests, store user data, use innerHTML, or trigger mailto",
+);
+assert(
+  loadedArtifacts.some((item) => item.slug === "landscaper-job-records" && item.status === "published"),
+  "Expected landscaper-job-records to be published in artifacts/",
+);
+assert(landscaperPage.includes("Evidence: Synthetic test"), "Landscaper artifact must visibly display its synthetic-test evidence state");
+assert(landscaperPage.includes("not a live"), "Landscaper artifact must explicitly distinguish deterministic browser rules from live AI inference");
+assert(
+  !/\bfetch\s*\(|XMLHttpRequest|sendBeacon|document\.cookie|localStorage|sessionStorage|navigator\.credentials|innerHTML|mailto:/.test(landscaperJs),
+  "Landscaper reconciliation demo must not perform network requests, store user data, use innerHTML, or trigger mailto",
 );
 
 // The portfolio publishes two live products with self-hosted assets.

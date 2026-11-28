@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "slug": "landscaper-job-records",
+  "title": "OBOPOA-004: The Landscaper — From Field Notes to a Verified Job Record",
+  "shortTitle": "The Landscaper (OBOPOA-004)",
+  "series": "One Business. One Problem. One Automation.",
+  "seriesCode": "OBOPOA-004",
+  "status": "published",
+  "evidenceLevel": "synthetic-test",
+  "evidenceLabel": "Synthetic test · Scope reconciliation",
+  "category": "Field Operations & Contracts",
+  "summary": "Interactive recurring landscaping service demo reconciling crew field notes against contracted maintenance scopes, authorized add-ons, weather interruptions, and unapproved work—requiring verified discrepancy resolution before local approval.",
+  "canonicalPath": "/artifacts/landscaper-job-records",
+  "publishedDate": "2026-11-28",
+  "updatedDate": "2026-11-28",
+  "assumptionsSummary": "Uses four clearly fictional recurring landscape properties, deterministic browser reconciliation rules (not live AI inference), and illustrative office administration economics. Never provides chemical application advice or sends customer records.",
+  "ctaLabel": "Build a verified job-record flow for your crews",
+  "social": {
+    "ogTitle": "OBOPOA-004: The Landscaper — Verified Job Records | AI Small Business Guru",
+    "ogDescription": "Reconcile crew field notes against recurring landscape maintenance contracts: separate completed, missed, proposed, and unauthorized work before local approval.",
+    "xTitle": "OBOPOA-004: From landscaping field notes to a verified job record",
+    "xDescription": "Interactive recurring service reconciliation demo: contracted vs. missed tasks, weather delays, unapproved add-ons/chemicals, verified discrepancy resolution, recurring ledger, and office ROI math.",
+    "cardEyebrow": "One Business. One Problem. One Automation. · OBOPOA-004",
+    "cardHeadline": "The Landscaper: Verified Recurring Job Records",
+    "cardSubheadline": "Reconcile field notes against recurring contracts—separating completed, missed, proposed, and unapproved work before approval.",
+    "cardMetrics": [
+      { "label": "Evidence state", "value": "Synthetic test · 4 sites" },
+      { "label": "Reconciles", "value": "Scope vs. field notes" },
+      { "label": "Approval rule", "value": "Resolve holds first" }
+    ],
+    "ogImage": "/artifacts/landscaper-job-records/social/og.png",
+    "ogImageAlt": "AI Small Business Guru — OBOPOA-004 The Landscaper: interactive recurring service scope reconciliation and verified job record workflow.",
+    "ogWidth": 1200,
+    "ogHeight": 630,
+    "xImage": "/artifacts/landscaper-job-records/social/x.png",
+    "xImageAlt": "AI Small Business Guru — OBOPOA-004 The Landscaper recurring maintenance scope reconciliation demo with discrepancy resolution and office ROI calculator.",
+    "xWidth": 1200,
+    "xHeight": 675
+  },
+  "publishFiles": [
+    "index.html",
+    "reconciler.js",
+    "social/og.png",
+    "social/x.png"
+  ]
+}

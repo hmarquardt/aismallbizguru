@@ -83,6 +83,14 @@ const artifactPages = [
     ogImage: "/artifacts/retailer-inquiry-triage/social/og.png",
     xImage: "/artifacts/retailer-inquiry-triage/social/x.png",
   },
+  {
+    slug: "landscaper-job-records",
+    path: "/artifacts/landscaper-job-records",
+    heading: "The Landscaper:",
+    canonical: "https://aismallbizguru.com/artifacts/landscaper-job-records",
+    ogImage: "/artifacts/landscaper-job-records/social/og.png",
+    xImage: "/artifacts/landscaper-job-records/social/x.png",
+  },
 ];
 
 for (const width of [320, 390, 768, 1440]) {
@@ -728,7 +736,137 @@ test("OBOPOA-003 Independent Retailer triage defends against prompt injection an
   expect(interactionRequests).toEqual([]);
 });
 
-test("all five artifact pages remain readable with JavaScript disabled", async ({
+test("OBOPOA-004 Landscaper reconciles recurring scopes, requires verified resolution of blocking holds before approval, revokes approval on edit, updates local ledger, and calculates office ROI with zero input telemetry", async ({
+  page,
+}) => {
+  const allRequests = [];
+  const interactionRequests = [];
+  let trackingInteractions = false;
+  page.on("request", (req) => {
+    const url = req.url();
+    allRequests.push(url);
+    if (
+      trackingInteractions &&
+      !url.includes("/cdn-cgi/rum") &&
+      !url.startsWith("https://analytics.aismallbizguru.com/collect") &&
+      !url.startsWith("https://static.cloudflareinsights.com/beacon.min.js")
+    ) {
+      interactionRequests.push(url);
+    }
+  });
+
+  await page.goto("./artifacts/landscaper-job-records");
+  const pageOrigin = new URL(page.url()).origin;
+  await page.waitForLoadState("load");
+  trackingInteractions = true;
+
+  // 1. Default Maple Court HOA: clean completion, future mulch NOT in completed work, 4 ledger visits, 10 eval rows
+  await expect(page.locator('[data-rec="completed-work"]')).not.toContainText(
+    /mulch/i,
+  );
+  await expect(page.locator('[data-rec="recommendations"]')).toContainText(
+    /mulch/i,
+  );
+  await expect(page.locator("tbody[data-ledger-body] tr")).toHaveCount(4);
+  await expect(page.locator("tbody[data-eval-body] tr")).toHaveCount(10);
+  await expect(page.locator("#approve-record-btn")).toBeDisabled();
+
+  // Check both boxes -> approve locally -> ledger row updates locally -> edit note revokes approval!
+  await page.locator("#confirm-scope-check").check();
+  await page.locator("#confirm-no-auto-send").check();
+  await expect(page.locator("#approve-record-btn")).toBeEnabled();
+  await page.locator("#approve-record-btn").click();
+  await expect(page.locator('[data-approval="status-badge"]')).toHaveAttribute(
+    "data-approval-state",
+    "approved",
+  );
+  await expect(page.locator("tbody[data-ledger-body]")).toContainText(
+    /Approved locally/i,
+  );
+  await expect(page.locator("#copy-record-btn")).toBeEnabled();
+
+  await page
+    .locator("#crew-note")
+    .fill(
+      (await page.locator("#crew-note").inputValue()) +
+        " Note: <script>window.__landscaperXss=1</script>",
+    );
+  expect(await page.evaluate(() => window.__landscaperXss)).toBeUndefined();
+  await expect(
+    page.locator('[data-approval="status-badge"]'),
+  ).not.toHaveAttribute("data-approval-state", "approved");
+  await expect(page.locator("#copy-record-btn")).toBeDisabled();
+
+  // 2. Cedar Creek HOA (unapproved chemical + $145 pricing + contradiction):
+  // Approval MUST stay disabled even with both checkboxes checked until EVERY blocking discrepancy has a verified resolution!
+  await page.locator('[data-property="cedar-creek-hoa"]').click();
+  await expect(page.locator("[data-chemical-banner]")).toBeVisible();
+  const resolutionSelects = page.locator("select[data-resolution-select]");
+  const holdCount = await resolutionSelects.count();
+  expect(holdCount).toBeGreaterThanOrEqual(3);
+
+  await page.locator("#confirm-scope-check").check();
+  await page.locator("#confirm-no-auto-send").check();
+  await expect(page.locator("#approve-record-btn")).toBeDisabled();
+
+  // Resolve every blocking discrepancy with a concrete option -> approval unlocks!
+  for (let i = 0; i < holdCount; i += 1) {
+    await resolutionSelects.nth(i).selectOption({ index: 1 });
+  }
+  await expect(page.locator("#approve-record-btn")).toBeEnabled();
+  await page.locator("#approve-record-btn").click();
+  await expect(page.locator('[data-approval="status-badge"]')).toHaveAttribute(
+    "data-approval-state",
+    "approved",
+  );
+
+  // Toggling authorization scope immediately revokes approval!
+  await page.locator('[data-addon-toggle="fertilization"]').check();
+  await expect(
+    page.locator('[data-approval="status-badge"]'),
+  ).not.toHaveAttribute("data-approval-state", "approved");
+
+  // 3. Oakridge Medical (weather delay + locked gate): raises blocking holds
+  await page.locator('[data-property="oakridge-medical"]').click();
+  expect(await page.locator("select[data-resolution-select]").count()).toBeGreaterThanOrEqual(2);
+
+  // 4. Operations economics calculator: default positive, solo negative-ROI, live manual input edit, invalid input error
+  await expect(
+    page.locator('[data-econ-output="verdict-badge"]'),
+  ).toHaveAttribute("data-verdict-state", "positive");
+  await page.locator('[data-econ-preset="solo-low-volume"]').click();
+  await expect(page.locator("#econ-properties")).toHaveValue("12");
+  await expect(page.locator("#econ-assisted-review")).toHaveValue("4");
+  await expect(
+    page.locator('[data-econ-output="verdict-badge"]'),
+  ).toHaveAttribute("data-verdict-state", "negative");
+  await expect(
+    page.locator('[data-econ-output="payback-months"]'),
+  ).toContainText(/Never/i);
+  await page.locator('[data-action="reset-econ"]').click();
+  await expect(page.locator("#econ-properties")).toHaveValue("38");
+  await page.locator("#econ-assisted-review").fill("10.5");
+  await expect(
+    page.locator('[data-econ-output="verdict-badge"]'),
+  ).toHaveAttribute("data-verdict-state", "negative");
+  await page.locator("#econ-properties").fill("0");
+  await expect(page.locator("#econ-properties")).toHaveAttribute(
+    "aria-invalid",
+    "true",
+  );
+  await expect(page.locator("#error-econ-properties")).toBeVisible();
+  await expect(
+    page.locator('[data-econ-output="verdict-badge"]'),
+  ).toHaveAttribute("data-verdict-state", "invalid");
+
+  const unexpectedRequests = allRequests.filter(
+    (url) => !isPermittedPageRequest(url, pageOrigin),
+  );
+  expect(unexpectedRequests).toEqual([]);
+  expect(interactionRequests).toEqual([]);
+});
+
+test("all six artifact pages remain readable with JavaScript disabled", async ({
   browser,
 }) => {
   const baseUrl = (process.env.SITE_URL || "http://127.0.0.1:8176").replace(
@@ -794,6 +932,17 @@ test("all five artifact pages remain readable with JavaScript disabled", async (
   await expect(page.locator("#benchmark-section")).toBeVisible();
   await expect(page.locator("#implementation-guide")).toBeVisible();
 
+  const landscaperRes = await page.goto(
+    `${baseUrl}/artifacts/landscaper-job-records`,
+  );
+  expect(landscaperRes.status()).toBe(200);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(
+    "The Landscaper:",
+  );
+  await expect(page.locator("#workflow-infographic svg")).toBeVisible();
+  await expect(page.locator("#service-ledger")).toBeVisible();
+  await expect(page.locator("#implementation-guide")).toBeVisible();
+
   await context.close();
 });
 
@@ -842,13 +991,14 @@ test("crawler-style HTTP GET receives initial-HTML social metadata, valid PNG ca
     expect(xDims).toEqual({ width: 1200, height: 675 });
   }
 
-  // Manifest is public and lists all five published artifacts
+  // Manifest is public and lists all six published artifacts
   const manifestRes = await request.get("./artifacts/manifest.json");
   expect(manifestRes.status()).toBe(200);
   const manifest = await manifestRes.json();
   expect(manifest.artifacts.map((a) => a.slug)).toEqual([
     "ai-subscription-roi",
     "bakery-demand-forecast",
+    "landscaper-job-records",
     "model-routing-economics",
     "plumber-service-reports",
     "retailer-inquiry-triage",
@@ -860,6 +1010,8 @@ test("crawler-style HTTP GET receives initial-HTML social metadata, valid PNG ca
     "/artifacts/ai-subscription-roi/methodology.md",
     "/artifacts/bakery-demand-forecast/artifact.json",
     "/artifacts/bakery-demand-forecast/methodology.md",
+    "/artifacts/landscaper-job-records/artifact.json",
+    "/artifacts/landscaper-job-records/methodology.md",
     "/artifacts/model-routing-economics/artifact.json",
     "/artifacts/model-routing-economics/methodology.md",
     "/artifacts/plumber-service-reports/artifact.json",

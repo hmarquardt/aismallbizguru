@@ -61,6 +61,32 @@
       }
     },
     {
+      "slug": "landscaper-job-records",
+      "title": "OBOPOA-004: The Landscaper — From Field Notes to a Verified Job Record",
+      "shortTitle": "The Landscaper (OBOPOA-004)",
+      "series": "One Business. One Problem. One Automation.",
+      "seriesCode": "OBOPOA-004",
+      "category": "Field Operations & Contracts",
+      "evidenceLevel": "synthetic-test",
+      "evidenceLabel": "Synthetic test · Scope reconciliation",
+      "summary": "Interactive recurring landscaping service demo reconciling crew field notes against contracted maintenance scopes, authorized add-ons, weather interruptions, and unapproved work—requiring verified discrepancy resolution before local approval.",
+      "canonicalPath": "/artifacts/landscaper-job-records",
+      "canonicalUrl": "https://aismallbizguru.com/artifacts/landscaper-job-records",
+      "publishedDate": "2026-11-28",
+      "updatedDate": "2026-11-28",
+      "assumptionsSummary": "Uses four clearly fictional recurring landscape properties, deterministic browser reconciliation rules (not live AI inference), and illustrative office administration economics. Never provides chemical application advice or sends customer records.",
+      "social": {
+        "ogImage": "https://aismallbizguru.com/artifacts/landscaper-job-records/social/og.png",
+        "ogImageAlt": "AI Small Business Guru — OBOPOA-004 The Landscaper: interactive recurring service scope reconciliation and verified job record workflow.",
+        "ogWidth": 1200,
+        "ogHeight": 630,
+        "xImage": "https://aismallbizguru.com/artifacts/landscaper-job-records/social/x.png",
+        "xImageAlt": "AI Small Business Guru — OBOPOA-004 The Landscaper recurring maintenance scope reconciliation demo with discrepancy resolution and office ROI calculator.",
+        "xWidth": 1200,
+        "xHeight": 675
+      }
+    },
+    {
       "slug": "model-routing-economics",
       "title": "Model Routing Economics Calculator",
       "shortTitle": "Model Routing Economics",
