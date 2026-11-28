@@ -111,6 +111,32 @@
         "xWidth": 1200,
         "xHeight": 675
       }
+    },
+    {
+      "slug": "retailer-inquiry-triage",
+      "title": "OBOPOA-003: The Independent Retailer — Safe Customer Inquiry Triage",
+      "shortTitle": "The Retailer (OBOPOA-003)",
+      "series": "One Business. One Problem. One Automation.",
+      "seriesCode": "OBOPOA-003",
+      "category": "Retail Operations & Support",
+      "evidenceLevel": "synthetic-test",
+      "evidenceLabel": "Synthetic test · Triage demo",
+      "summary": "Interactive synthetic retail inbox demonstrating deterministic inquiry classification, priority queuing, abstention on ambiguity, prompt-injection and XSS safety, mandatory staff approval, and queue economics.",
+      "canonicalPath": "/artifacts/retailer-inquiry-triage",
+      "canonicalUrl": "https://aismallbizguru.com/artifacts/retailer-inquiry-triage",
+      "publishedDate": "2026-11-28",
+      "updatedDate": "2026-11-28",
+      "assumptionsSummary": "Uses three clearly labeled fictional retail inquiry queues (15 synthetic messages) and deterministic browser rules—not live AI inference, real customer data, or connected store systems. Queue economics figures are illustrative.",
+      "social": {
+        "ogImage": "https://aismallbizguru.com/artifacts/retailer-inquiry-triage/social/og.png",
+        "ogImageAlt": "AI Small Business Guru — OBOPOA-003 The Independent Retailer: interactive synthetic customer inquiry triage demo with abstention, prompt-injection defense, and mandatory staff approval.",
+        "ogWidth": 1200,
+        "ogHeight": 630,
+        "xImage": "https://aismallbizguru.com/artifacts/retailer-inquiry-triage/social/x.png",
+        "xImageAlt": "AI Small Business Guru — OBOPOA-003 Independent Retailer customer inquiry triage simulator showing review-first classification, prompt-injection guardrails, and queue ROI math.",
+        "xWidth": 1200,
+        "xHeight": 675
+      }
     }
   ]
 }

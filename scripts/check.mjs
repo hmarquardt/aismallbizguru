@@ -25,6 +25,8 @@ const plumberPage = readFileSync("artifacts/plumber-service-reports/index.html",
 const plumberJs = readFileSync("artifacts/plumber-service-reports/demo.js", "utf8");
 const bakeryPage = readFileSync("artifacts/bakery-demand-forecast/index.html", "utf8");
 const bakeryJs = readFileSync("artifacts/bakery-demand-forecast/simulator.js", "utf8");
+const retailerPage = readFileSync("artifacts/retailer-inquiry-triage/index.html", "utf8");
+const retailerJs = readFileSync("artifacts/retailer-inquiry-triage/triage.js", "utf8");
 const worker = readFileSync("site-worker.mjs", "utf8");
 const build = readFileSync("scripts/build.mjs", "utf8");
 const analyticsJs = readFileSync("analytics.js", "utf8");
@@ -368,6 +370,16 @@ assert(bakeryPage.includes("not machine"), "Bakery artifact must explicitly dist
 assert(
   !/\bfetch\s*\(|XMLHttpRequest|sendBeacon|document\.cookie|localStorage|sessionStorage|navigator\.credentials|innerHTML/.test(bakeryJs),
   "Bakery simulator must not perform network requests, store user data, or use innerHTML",
+);
+assert(
+  loadedArtifacts.some((item) => item.slug === "retailer-inquiry-triage" && item.status === "published"),
+  "Expected retailer-inquiry-triage to be published in artifacts/",
+);
+assert(retailerPage.includes("Evidence: Synthetic test"), "Retailer artifact must visibly display its synthetic-test evidence state");
+assert(retailerPage.includes("not a live AI"), "Retailer artifact must explicitly distinguish deterministic browser rules from live AI inference");
+assert(
+  !/\bfetch\s*\(|XMLHttpRequest|sendBeacon|document\.cookie|localStorage|sessionStorage|navigator\.credentials|innerHTML|mailto:/.test(retailerJs),
+  "Retailer triage demo must not perform network requests, store user data, use innerHTML, or trigger mailto",
 );
 
 // The portfolio publishes two live products with self-hosted assets.
