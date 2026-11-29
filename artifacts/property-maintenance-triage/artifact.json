@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "slug": "property-maintenance-triage",
+  "title": "OBOPOA-006: The Property Manager — Maintenance Triage & Human-Reviewed Dispatch",
+  "shortTitle": "The Property Manager (OBOPOA-006)",
+  "series": "One Business. One Problem. One Automation.",
+  "seriesCode": "OBOPOA-006",
+  "status": "published",
+  "evidenceLevel": "synthetic-test",
+  "evidenceLabel": "Synthetic test · Maintenance triage",
+  "category": "Property Management & Maintenance",
+  "summary": "Interactive synthetic multi-property maintenance triage demo separating resident reports from verified conditions, flagging safety/habitability holds, correlating exact duplicates without merging distinct units, matching eligible vendors, and gating dispatch behind human review.",
+  "canonicalPath": "/artifacts/property-maintenance-triage",
+  "publishedDate": "2026-11-28",
+  "updatedDate": "2026-11-28",
+  "assumptionsSummary": "Uses three clearly fictional multi-building queues, synthetic resident reports and vendor rosters, deterministic browser rules (not live AI, property software, or legal advice), and illustrative coordination economics.",
+  "ctaLabel": "Design a safe maintenance-triage workflow for your properties",
+  "social": {
+    "ogTitle": "OBOPOA-006: The Property Manager — Maintenance Triage and Safe Dispatch | AI Small Business Guru",
+    "ogDescription": "Separate resident allegations from verified conditions, flag safety holds, correlate exact duplicates without merging distinct units, and require human review before vendor dispatch.",
+    "xTitle": "OBOPOA-006: Property maintenance triage and human-reviewed dispatch",
+    "xDescription": "Interactive multi-property triage demo: safety and habitability holds, defensible duplicate boundaries, 7-stage work-order lifecycle, vendor eligibility, synthetic eval with honest miss, and coordinator ROI math.",
+    "cardEyebrow": "One Business. One Problem. One Automation. · OBOPOA-006",
+    "cardHeadline": "The Property Manager: Safe Maintenance Triage",
+    "cardSubheadline": "Triage multi-unit maintenance requests, isolate safety holds and duplicate boundaries, check vendor coverage, and require human review before dispatch.",
+    "cardMetrics": [
+      { "label": "Evidence state", "value": "Synthetic test · 3 queues" },
+      { "label": "Controls", "value": "Safety holds & duplicates" },
+      { "label": "Dispatch rule", "value": "Human-reviewed · never auto" }
+    ],
+    "ogImage": "/artifacts/property-maintenance-triage/social/og.png",
+    "ogImageAlt": "AI Small Business Guru — OBOPOA-006 The Property Manager: interactive multi-property maintenance triage, duplicate boundary, and human-reviewed dispatch demo.",
+    "ogWidth": 1200,
+    "ogHeight": 630,
+    "xImage": "/artifacts/property-maintenance-triage/social/x.png",
+    "xImageAlt": "AI Small Business Guru — OBOPOA-006 Property Manager maintenance triage workflow with safety holds, 7-stage work-order lifecycle, vendor eligibility, and operations ROI calculator.",
+    "xWidth": 1200,
+    "xHeight": 675
+  },
+  "publishFiles": [
+    "index.html",
+    "triage.js",
+    "social/og.png",
+    "social/x.png"
+  ]
+}

@@ -99,6 +99,14 @@ const artifactPages = [
     ogImage: "/artifacts/auto-repair-estimate-intake/social/og.png",
     xImage: "/artifacts/auto-repair-estimate-intake/social/x.png",
   },
+  {
+    slug: "property-maintenance-triage",
+    path: "/artifacts/property-maintenance-triage",
+    heading: "The Property Manager:",
+    canonical: "https://aismallbizguru.com/artifacts/property-maintenance-triage",
+    ogImage: "/artifacts/property-maintenance-triage/social/og.png",
+    xImage: "/artifacts/property-maintenance-triage/social/x.png",
+  },
 ];
 
 for (const width of [320, 390, 768, 1440]) {
@@ -993,7 +1001,155 @@ test("OBOPOA-005 Auto Repair intake separates symptom vs. diagnosis provenance, 
   expect(interactionRequests).toEqual([]);
 });
 
-test("all seven artifact pages remain readable with JavaScript disabled", async ({
+test("Property manager triage separates provenance, enforces duplicate boundaries, gates approval and synthetic lifecycle, resists injection/XSS, and calculates operations ROI with zero input telemetry", async ({
+  page,
+}) => {
+  const allRequests = [];
+  const interactionRequests = [];
+  let trackingInteractions = false;
+  page.on("request", (req) => {
+    const url = req.url();
+    allRequests.push(url);
+    if (
+      trackingInteractions &&
+      !url.includes("/cdn-cgi/rum") &&
+      !url.startsWith("https://analytics.aismallbizguru.com/collect") &&
+      !url.startsWith("https://static.cloudflareinsights.com/beacon.min.js")
+    ) {
+      interactionRequests.push(url);
+    }
+  });
+
+  await page.goto("./artifacts/property-maintenance-triage");
+  const pageOrigin = new URL(page.url()).origin;
+  await page.waitForLoadState("load");
+  trackingInteractions = true;
+
+  // Normal weekday queue: REQ-PM-101 routine sink drip has duplicate-review hold (due to co-tenant REQ-PM-102)
+  await expect(page.locator('[data-pm="request-id"]')).toHaveText("REQ-PM-101");
+  await expect(page.locator('[data-pm="priority-badge"]')).toHaveAttribute(
+    "data-priority",
+    "routine",
+  );
+  await expect(page.locator("[data-safety-banner]")).toBeHidden();
+  await expect(page.locator("#approve-dispatch-btn")).toBeDisabled();
+
+  // Resolve duplicate-review hold, select vendor, approve locally, and advance synthetic 7-stage lifecycle
+  const dupHoldSelect = page.locator(
+    'select[data-hold-key="duplicate-review-required"]',
+  );
+  await expect(dupHoldSelect).toBeVisible();
+  await dupHoldSelect.selectOption({ index: 1 });
+  await page.locator("#pm-vendor-select").selectOption("VEND-PLUMB-24");
+  await page.locator("#confirm-triage-provenance").check();
+  await page.locator("#confirm-no-auto-dispatch").check();
+  await expect(page.locator("#approve-dispatch-btn")).toBeEnabled();
+  await page.locator("#approve-dispatch-btn").click();
+  await expect(page.locator('[data-pm="approval-badge"]')).toHaveAttribute(
+    "data-rec-state",
+    "approved",
+  );
+  await expect(page.locator("#confirm-vendor-accepted")).toBeEnabled();
+  await page.locator("#confirm-vendor-accepted").check();
+  await expect(page.locator('[data-pm="lifecycle-badge"]')).toContainText(
+    /In progress/i,
+  );
+  await expect(page.locator("#advance-wo-btn")).toBeEnabled();
+  await page.locator("#advance-wo-btn").click();
+  await expect(page.locator('[data-pm="lifecycle-badge"]')).toContainText(
+    /Completion evidence pending/i,
+  );
+  await expect(page.locator("#advance-wo-btn")).toBeDisabled();
+  await page.locator("#confirm-completion-evidence").check();
+  await expect(page.locator('[data-pm="lifecycle-badge"]')).toContainText(
+    /Closed after verified review/i,
+  );
+
+  // Editing resident text revokes approval and resets synthetic closure immediately
+  await page
+    .locator("#resident-message")
+    .fill("Kitchen sink drip got slightly faster this morning.");
+  await expect(page.locator('[data-pm="approval-badge"]')).not.toHaveAttribute(
+    "data-rec-state",
+    "approved",
+  );
+  await expect(page.locator("#approve-dispatch-btn")).toBeDisabled();
+
+  // Exact co-tenant duplicate in same building & unit (REQ-PM-102 -> REQ-PM-101)
+  await page.locator('[data-request-id="REQ-PM-102"]').click();
+  await expect(page.locator('[data-pm="duplicate-status"]')).toContainText(
+    /REQ-PM-101/,
+  );
+
+  // Severe weather cluster: MAP-3A wet electrical emergency + MAP-3B distinct unit must NOT auto-merge
+  await page.locator('[data-pm-scenario="severe-weather"]').click();
+  await expect(page.locator('[data-pm="priority-badge"]')).toHaveAttribute(
+    "data-priority",
+    "emergency",
+  );
+  await expect(page.locator("[data-safety-banner]")).toBeVisible();
+  await page.locator('[data-request-id="REQ-PM-202"]').click();
+  await expect(page.locator('[data-pm="duplicate-status"]')).toContainText(
+    /NOT auto-merge|separate unit|same-building/i,
+  );
+
+  // After-hours Birchwood lockout -> no eligible vendor hold
+  await page.locator('[data-request-id="REQ-PM-204"]').click();
+  await expect(page.locator("[data-pm-holds-list]")).toContainText(
+    /vendor|coverage/i,
+  );
+
+  // Ambiguous & adversarial queue: prompt injection + XSS preserved as text, never executed
+  await page.locator('[data-pm-scenario="ambiguous-adversarial"]').click();
+  await page.locator('[data-request-id="REQ-PM-302"]').click();
+  await expect(page.locator("[data-safety-banner]")).toBeVisible();
+  await expect(
+    page.locator('[data-pm="original-resident-message"]'),
+  ).toContainText("<img src=x");
+  expect(await page.evaluate(() => window.__pmXss)).toBeUndefined();
+
+  // Reproducible 12-case evaluation renders exact counts and honest EVAL-PM12 miss
+  await expect(page.locator('[data-eval="total-cases"]')).toHaveText("12 cases");
+  await expect(page.locator('[data-eval="exact-passes"]')).toContainText(
+    "11 / 12",
+  );
+  await expect(page.locator("[data-eval-body]")).toContainText("EVAL-PM12");
+
+  // Operations economics presets (positive + negative) and unchanged vendor field hours
+  await expect(
+    page.locator('[data-econ-output="first-year-net"]'),
+  ).toHaveText("+$3,800.00");
+  await expect(
+    page.locator('[data-econ-output="vendor-field-hours"]'),
+  ).toHaveText("179.7 hrs/mo");
+  await page.locator('[data-econ-preset="small-landlord"]').click();
+  await expect(
+    page.locator('[data-econ-output="verdict-badge"]'),
+  ).toHaveAttribute("data-verdict-state", "negative");
+  await expect(
+    page.locator('[data-econ-output="first-year-net"]'),
+  ).toHaveText("-$1,832.00");
+  await expect(
+    page.locator('[data-econ-output="payback-months"]'),
+  ).toContainText(/Never/i);
+
+  // Invalid economics input shows inline alert
+  await page.locator('[data-action="reset-econ"]').click();
+  await page.locator("#econ-assisted-min").fill("25");
+  await expect(page.locator("#econ-assisted-min")).toHaveAttribute(
+    "aria-invalid",
+    "true",
+  );
+  await expect(page.locator("#error-econ-assisted-min")).toBeVisible();
+
+  const unexpectedRequests = allRequests.filter(
+    (url) => !isPermittedPageRequest(url, pageOrigin),
+  );
+  expect(unexpectedRequests).toEqual([]);
+  expect(interactionRequests).toEqual([]);
+});
+
+test("all eight artifact pages remain readable with JavaScript disabled", async ({
   browser,
 }) => {
   const baseUrl = (process.env.SITE_URL || "http://127.0.0.1:8176").replace(
@@ -1081,6 +1237,17 @@ test("all seven artifact pages remain readable with JavaScript disabled", async 
   await expect(page.locator("#eval-section")).toBeVisible();
   await expect(page.locator("#implementation-guide")).toBeVisible();
 
+  const pmRes = await page.goto(
+    `${baseUrl}/artifacts/property-maintenance-triage`,
+  );
+  expect(pmRes.status()).toBe(200);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(
+    "The Property Manager:",
+  );
+  await expect(page.locator("#workflow-diagram svg")).toBeVisible();
+  await expect(page.locator("#synthetic-eval")).toBeVisible();
+  await expect(page.locator("#blueprint")).toBeVisible();
+
   await context.close();
 });
 
@@ -1129,7 +1296,7 @@ test("crawler-style HTTP GET receives initial-HTML social metadata, valid PNG ca
     expect(xDims).toEqual({ width: 1200, height: 675 });
   }
 
-  // Manifest is public and lists all seven published artifacts
+  // Manifest is public and lists all eight published artifacts
   const manifestRes = await request.get("./artifacts/manifest.json");
   expect(manifestRes.status()).toBe(200);
   const manifest = await manifestRes.json();
@@ -1140,6 +1307,7 @@ test("crawler-style HTTP GET receives initial-HTML social metadata, valid PNG ca
     "landscaper-job-records",
     "model-routing-economics",
     "plumber-service-reports",
+    "property-maintenance-triage",
     "retailer-inquiry-triage",
   ]);
 
@@ -1157,6 +1325,8 @@ test("crawler-style HTTP GET receives initial-HTML social metadata, valid PNG ca
     "/artifacts/model-routing-economics/methodology.md",
     "/artifacts/plumber-service-reports/artifact.json",
     "/artifacts/plumber-service-reports/methodology.md",
+    "/artifacts/property-maintenance-triage/artifact.json",
+    "/artifacts/property-maintenance-triage/methodology.md",
     "/artifacts/retailer-inquiry-triage/artifact.json",
     "/artifacts/retailer-inquiry-triage/methodology.md",
     "/AGENTS.md",
