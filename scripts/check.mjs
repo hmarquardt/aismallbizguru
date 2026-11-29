@@ -29,6 +29,8 @@ const retailerPage = readFileSync("artifacts/retailer-inquiry-triage/index.html"
 const retailerJs = readFileSync("artifacts/retailer-inquiry-triage/triage.js", "utf8");
 const landscaperPage = readFileSync("artifacts/landscaper-job-records/index.html", "utf8");
 const landscaperJs = readFileSync("artifacts/landscaper-job-records/reconciler.js", "utf8");
+const autoPage = readFileSync("artifacts/auto-repair-estimate-intake/index.html", "utf8");
+const autoJs = readFileSync("artifacts/auto-repair-estimate-intake/intake.js", "utf8");
 const worker = readFileSync("site-worker.mjs", "utf8");
 const build = readFileSync("scripts/build.mjs", "utf8");
 const analyticsJs = readFileSync("analytics.js", "utf8");
@@ -392,6 +394,16 @@ assert(landscaperPage.includes("not a live"), "Landscaper artifact must explicit
 assert(
   !/\bfetch\s*\(|XMLHttpRequest|sendBeacon|document\.cookie|localStorage|sessionStorage|navigator\.credentials|innerHTML|mailto:/.test(landscaperJs),
   "Landscaper reconciliation demo must not perform network requests, store user data, use innerHTML, or trigger mailto",
+);
+assert(
+  loadedArtifacts.some((item) => item.slug === "auto-repair-estimate-intake" && item.status === "published"),
+  "Expected auto-repair-estimate-intake to be published in artifacts/",
+);
+assert(autoPage.includes("Evidence: Synthetic test"), "Auto repair artifact must visibly display its synthetic-test evidence state");
+assert(autoPage.includes("not live AI"), "Auto repair artifact must explicitly distinguish deterministic browser rules from live AI inference");
+assert(
+  !/\bfetch\s*\(|XMLHttpRequest|sendBeacon|document\.cookie|localStorage|sessionStorage|navigator\.credentials|innerHTML|mailto:/.test(autoJs),
+  "Auto repair intake demo must not perform network requests, store user data, use innerHTML, or trigger mailto",
 );
 
 // The portfolio publishes two live products with self-hosted assets.
