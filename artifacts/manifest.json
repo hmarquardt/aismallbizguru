@@ -165,6 +165,32 @@
       }
     },
     {
+      "slug": "property-maintenance-triage",
+      "title": "OBOPOA-006: The Property Manager — Maintenance Triage & Human-Reviewed Dispatch",
+      "shortTitle": "The Property Manager (OBOPOA-006)",
+      "series": "One Business. One Problem. One Automation.",
+      "seriesCode": "OBOPOA-006",
+      "category": "Property Management & Maintenance",
+      "evidenceLevel": "synthetic-test",
+      "evidenceLabel": "Synthetic test · Maintenance triage",
+      "summary": "Interactive synthetic multi-property maintenance triage demo separating resident reports from verified conditions, flagging safety/habitability holds, correlating exact duplicates without merging distinct units, matching eligible vendors, and gating dispatch behind human review.",
+      "canonicalPath": "/artifacts/property-maintenance-triage",
+      "canonicalUrl": "https://aismallbizguru.com/artifacts/property-maintenance-triage",
+      "publishedDate": "2026-11-28",
+      "updatedDate": "2026-11-28",
+      "assumptionsSummary": "Uses three clearly fictional multi-building queues, synthetic resident reports and vendor rosters, deterministic browser rules (not live AI, property software, or legal advice), and illustrative coordination economics.",
+      "social": {
+        "ogImage": "https://aismallbizguru.com/artifacts/property-maintenance-triage/social/og.png",
+        "ogImageAlt": "AI Small Business Guru — OBOPOA-006 The Property Manager: interactive multi-property maintenance triage, duplicate boundary, and human-reviewed dispatch demo.",
+        "ogWidth": 1200,
+        "ogHeight": 630,
+        "xImage": "https://aismallbizguru.com/artifacts/property-maintenance-triage/social/x.png",
+        "xImageAlt": "AI Small Business Guru — OBOPOA-006 Property Manager maintenance triage workflow with safety holds, 7-stage work-order lifecycle, vendor eligibility, and operations ROI calculator.",
+        "xWidth": 1200,
+        "xHeight": 675
+      }
+    },
+    {
       "slug": "retailer-inquiry-triage",
       "title": "OBOPOA-003: The Independent Retailer — Safe Customer Inquiry Triage",
       "shortTitle": "The Retailer (OBOPOA-003)",
