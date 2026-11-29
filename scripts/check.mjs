@@ -194,6 +194,9 @@ assert(analyticsJs.includes('"https://analytics.aismallbizguru.com/collect"'));
 assert(analyticsJs.includes('"pageview"'));
 assert(analyticsJs.includes('"contact_cta_click"'));
 assert(analyticsJs.includes('"live_app_click"'));
+assert(analyticsJs.includes('"artifact_catalog_click"'));
+assert(analyticsJs.includes('"artifact_interaction"'));
+assert(analyticsJs.includes('"contact_submit"'));
 assert(contactJs.includes('"contact_submit"'));
 assert(contactJs.includes("response.ok && result.ok"));
 assert(
@@ -328,6 +331,10 @@ for (const artifact of loadedArtifacts) {
   assert(
     pageHtml.includes('src="/analytics.js"') || pageHtml.includes('src="./analytics.js"'),
     `${pagePath} must load the analytics client`,
+  );
+  assert(
+    analyticsJs.includes(`"${artifact.slug}": true`),
+    `analytics.js PUBLISHED_ARTIFACTS allowlist is missing published slug ${artifact.slug}`,
   );
   assertSocialMeta(pagePath, pageHtml, {
     canonical: `${SITE_ORIGIN}${artifact.canonicalPath}`,

@@ -10,7 +10,10 @@ const validInquiry = {
     "We retype every wholesale order into a spreadsheet and want to stop.",
 };
 
-async function stubCollector(page, { doNotTrack = false } = {}) {
+async function stubCollector(
+  page,
+  { doNotTrack = false, globalPrivacyControl = false } = {},
+) {
   const posts = [];
   await page.route("https://analytics.aismallbizguru.com/**", async (route) => {
     const request = route.request();
@@ -27,7 +30,34 @@ async function stubCollector(page, { doNotTrack = false } = {}) {
     await page.addInitScript(() => {
       Object.defineProperty(navigator, "doNotTrack", { get: () => "1" });
     });
+  if (globalPrivacyControl)
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, "globalPrivacyControl", {
+        get: () => true,
+      });
+    });
   return posts;
+}
+
+function assertCflabContract(post) {
+  expect(post.site).toBe(SITE);
+  expect(["pageview", "event"]).toContain(post.kind);
+  expect(post.name).toMatch(/^[a-zA-Z][a-zA-Z0-9_.-]{0,39}$/);
+  expect(post.session).toMatch(/^s_[a-f0-9]{32}$/);
+  expect(post.event_uid).toMatch(/^e_[a-f0-9]{32}$/);
+  expect(post.path.startsWith("/")).toBe(true);
+  expect(post.path).not.toContain("?");
+  if (post.props !== undefined) {
+    const entries = Object.entries(post.props);
+    expect(entries.length).toBeLessThanOrEqual(10);
+    for (const [key, value] of entries) {
+      expect(key).toMatch(/^[a-zA-Z][a-zA-Z0-9_.-]{0,39}$/);
+      expect(["string", "number", "boolean"]).toContain(typeof value);
+      if (typeof value === "string") expect(value.length).toBeLessThanOrEqual(200);
+      if (typeof value === "number") expect(Number.isFinite(value)).toBe(true);
+    }
+    expect(Buffer.byteLength(JSON.stringify(post.props), "utf8")).toBeLessThanOrEqual(2048);
+  }
 }
 
 const named = (posts, name) =>
@@ -222,5 +252,263 @@ test("Do Not Track suppresses every request", async ({ page }) => {
   await expect(page).toHaveURL(/\/contact$/);
   await page.waitForTimeout(400);
   expect(posts).toHaveLength(0);
+});
+
+test("Global Privacy Control suppresses every request and avoids sessionStorage writes", async ({
+  page,
+}) => {
+  const posts = await stubCollector(page, { globalPrivacyControl: true });
+  await page.goto("./artifacts/ai-subscription-roi");
+  await page.getByRole("button", { name: /Tool sprawl/ }).click();
+  await page.waitForTimeout(300);
+  expect(posts).toHaveLength(0);
+  const storageCount = await page.evaluate(() => sessionStorage.length);
+  expect(storageCount).toBe(0);
+});
+
+test("catalog clicks and explicit interactions across all nine artifacts follow the allowlisted schema without leaking user input", async ({
+  page,
+}) => {
+  const posts = await stubCollector(page);
+  const canary = "CANARY_PRIVATE_USER_TEXT_999888";
+
+  // Catalog click: no event on load, exactly one event on card click
+  await page.goto("./artifacts");
+  await expect.poll(() => pageviews(posts, "/artifacts").length).toBe(1);
+  expect(named(posts, "artifact_catalog_click")).toHaveLength(0);
+  await page
+    .locator('[data-artifact-slug="ai-subscription-roi"]')
+    .getByRole("link", { name: /Open calculator/ })
+    .click();
+  await expect(page).toHaveURL(/\/artifacts\/ai-subscription-roi$/);
+  await expect
+    .poll(() => named(posts, "artifact_catalog_click").length)
+    .toBe(1);
+  expect(named(posts, "artifact_catalog_click")[0].props).toEqual({
+    artifact: "ai-subscription-roi",
+    placement: "catalog",
+  });
+
+  // 1. ai-subscription-roi: typing inputs fires 0 interaction events; preset + submit fire 1 each
+  const beforeRoi = named(posts, "artifact_interaction").length;
+  await page.locator("#annual-subscription").fill("360");
+  await page.waitForTimeout(150);
+  expect(named(posts, "artifact_interaction").length).toBe(beforeRoi);
+  await page.getByRole("button", { name: /Tool sprawl/ }).click();
+  await page.locator("#roi-calculator-form button[type='submit']").click();
+  await expect
+    .poll(() => named(posts, "artifact_interaction").length)
+    .toBe(beforeRoi + 2);
+  expect(named(posts, "artifact_interaction").slice(-2).map((p) => p.props)).toEqual([
+    { artifact: "ai-subscription-roi", action: "scenario_select", mode: "calculator" },
+    { artifact: "ai-subscription-roi", action: "calculator_run", mode: "calculator" },
+  ]);
+
+  // 2. model-routing-economics
+  await page.goto("./artifacts/model-routing-economics");
+  await page.getByRole("button", { name: /Self-grading/i }).click();
+  await expect
+    .poll(
+      () =>
+        named(posts, "artifact_interaction").filter(
+          (p) => p.props.artifact === "model-routing-economics",
+        ).length,
+    )
+    .toBe(1);
+
+  // 3. plumber-service-reports: typing canary text sends 0 events; fixture select sends 1
+  await page.goto("./artifacts/plumber-service-reports");
+  await page.locator("#technician-note").fill(`Replaced valve for ${canary}`);
+  await page.waitForTimeout(150);
+  expect(
+    named(posts, "artifact_interaction").filter(
+      (p) => p.props.artifact === "plumber-service-reports",
+    ),
+  ).toHaveLength(0);
+  await page.locator('[data-fixture="kitchen-drain-incomplete"]').click();
+  await expect
+    .poll(
+      () =>
+        named(posts, "artifact_interaction").filter(
+          (p) => p.props.artifact === "plumber-service-reports",
+        ).length,
+    )
+    .toBe(1);
+
+  // 4. bakery-demand-forecast
+  await page.goto("./artifacts/bakery-demand-forecast");
+  await page.locator('[data-product="seasonal-fruit-tart"]').click();
+  await expect
+    .poll(
+      () =>
+        named(posts, "artifact_interaction").filter(
+          (p) => p.props.artifact === "bakery-demand-forecast",
+        ).length,
+    )
+    .toBe(1);
+
+  // 5. retailer-inquiry-triage
+  await page.goto("./artifacts/retailer-inquiry-triage");
+  await page.locator('[data-queue="holiday-rush"]').click();
+  await expect
+    .poll(
+      () =>
+        named(posts, "artifact_interaction").filter(
+          (p) => p.props.artifact === "retailer-inquiry-triage",
+        ).length,
+    )
+    .toBe(1);
+
+  // 6. landscaper-job-records
+  await page.goto("./artifacts/landscaper-job-records");
+  await page.locator('[data-property="oakridge-medical"]').click();
+  await expect
+    .poll(
+      () =>
+        named(posts, "artifact_interaction").filter(
+          (p) => p.props.artifact === "landscaper-job-records",
+        ).length,
+    )
+    .toBe(1);
+
+  // 7. auto-repair-estimate-intake: disabled approve button fires 0 events; scenario click fires 1
+  await page.goto("./artifacts/auto-repair-estimate-intake");
+  await expect(page.locator("#approve-intake-btn")).toBeDisabled();
+  await page.locator("#approve-intake-btn").click({ force: true });
+  await page.waitForTimeout(150);
+  expect(
+    named(posts, "artifact_interaction").filter(
+      (p) => p.props.artifact === "auto-repair-estimate-intake",
+    ),
+  ).toHaveLength(0);
+  await page.locator('[data-scenario="inspected-brake-job"]').click();
+  await expect
+    .poll(
+      () =>
+        named(posts, "artifact_interaction").filter(
+          (p) => p.props.artifact === "auto-repair-estimate-intake",
+        ).length,
+    )
+    .toBe(1);
+
+  // 8. property-maintenance-triage
+  await page.goto("./artifacts/property-maintenance-triage");
+  await page.locator('[data-pm-scenario="severe-weather"]').click();
+  await expect
+    .poll(
+      () =>
+        named(posts, "artifact_interaction").filter(
+          (p) => p.props.artifact === "property-maintenance-triage",
+        ).length,
+    )
+    .toBe(1);
+
+  // 9. ai-shopping-readiness: pasting canary JSON sends 0 events; sync repair sends validation_run
+  await page.goto("./artifacts/ai-shopping-readiness");
+  await page.locator("#truth-title").fill(canary);
+  await page.waitForTimeout(150);
+  expect(
+    named(posts, "artifact_interaction").filter(
+      (p) => p.props.artifact === "ai-shopping-readiness",
+    ),
+  ).toHaveLength(0);
+  await page.locator("#apply-canonical-sync-btn").click();
+  await expect
+    .poll(
+      () =>
+        named(posts, "artifact_interaction").filter(
+          (p) => p.props.artifact === "ai-shopping-readiness",
+        ).length,
+    )
+    .toBe(1);
+  expect(
+    named(posts, "artifact_interaction").filter(
+      (p) => p.props.artifact === "ai-shopping-readiness",
+    )[0].props,
+  ).toEqual({
+    artifact: "ai-shopping-readiness",
+    action: "validation_run",
+    mode: "auditor",
+  });
+
+  // Unallowlisted custom events are rejected silently at the shared entrypoint
+  const rejected = await page.evaluate(() =>
+    window.aismallbizguruAnalytics.track("arbitrary_unlisted_event", {
+      raw_input: "CANARY_PRIVATE_USER_TEXT_999888",
+    }),
+  );
+  expect(rejected).toBe(false);
+
+  for (const post of posts) {
+    assertCflabContract(post);
+  }
+  expect(JSON.stringify(posts)).not.toContain(canary);
+});
+
+test("artifact contact CTA and confirmed submission attribute source_artifact within the current session only", async ({
+  page,
+  browser,
+}) => {
+  const posts = await stubCollector(page);
+  await prepareContact(page);
+  await page.route("**/api/contact", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ ok: true, id: "test-attr" }),
+    }),
+  );
+
+  await page.goto("./artifacts/ai-shopping-readiness");
+  await expect
+    .poll(() => pageviews(posts, "/artifacts/ai-shopping-readiness").length)
+    .toBe(1);
+  await page
+    .locator(".artifact-cta a[href='/contact']")
+    .click();
+  await expect(page).toHaveURL(/\/contact$/);
+  await expect.poll(() => named(posts, "contact_cta_click").length).toBe(1);
+  expect(named(posts, "contact_cta_click")[0].props).toEqual({
+    method: "form",
+    placement: "artifact-cta",
+    source_artifact: "ai-shopping-readiness",
+  });
+
+  await fillForm(page);
+  await page.getByRole("button", { name: "Send inquiry" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Thanks! Your message has been received." }),
+  ).toBeVisible();
+  await expect.poll(() => named(posts, "contact_submit").length).toBe(1);
+  expect(named(posts, "contact_submit")[0].props).toEqual({
+    category: "automation",
+    source_artifact: "ai-shopping-readiness",
+  });
+
+  // A fresh browser context/session has no carried-over artifact attribution
+  const freshContext = await browser.newContext();
+  const freshPage = await freshContext.newPage();
+  const freshPosts = await stubCollector(freshPage);
+  await prepareContact(freshPage);
+  await freshPage.route("**/api/contact", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ ok: true, id: "test-fresh" }),
+    }),
+  );
+  await freshPage.goto(page.url());
+  await fillForm(freshPage);
+  await freshPage.getByRole("button", { name: "Send inquiry" }).click();
+  await expect(
+    freshPage.getByRole("heading", {
+      name: "Thanks! Your message has been received.",
+    }),
+  ).toBeVisible();
+  await expect.poll(() => named(freshPosts, "contact_submit").length).toBe(1);
+  expect(named(freshPosts, "contact_submit")[0].props).toEqual({
+    category: "automation",
+  });
+  await freshContext.close();
 });
 
