@@ -1418,6 +1418,41 @@
   white-space: nowrap;
 }
 
+/* 3g. OBOPOA-005 Auto Repair estimate lifecycle stepper */
+.lifecycle-stepper {
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+.lifecycle-stepper li {
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: #fdfdf9;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted);
+  line-height: 1.3;
+}
+.lifecycle-stepper li[data-stage-state="done"] {
+  background: #e6efe2;
+  border-color: #b8c2b3;
+  color: #173f35;
+}
+.lifecycle-stepper li[data-stage-state="current"] {
+  background: var(--green);
+  border-color: var(--green);
+  color: var(--white);
+}
+.lifecycle-stepper li[data-stage-state="held"] {
+  background: #fdf3f3;
+  border-color: #cfa5a5;
+  color: #7c1718;
+}
+
 .sr-only {
   position: absolute;
   width: 1px;
@@ -1529,6 +1564,9 @@
   .bench-kpis {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .lifecycle-stepper {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
   .artifact-card-media {
     border-right: 0;
     border-bottom: 1px solid var(--line);
@@ -1569,6 +1607,9 @@
   .override-grid,
   .bench-kpis {
     grid-template-columns: 1fr;
+  }
+  .lifecycle-stepper {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .calc-panel,
   .results-panel,

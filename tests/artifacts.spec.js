@@ -91,6 +91,14 @@ const artifactPages = [
     ogImage: "/artifacts/landscaper-job-records/social/og.png",
     xImage: "/artifacts/landscaper-job-records/social/x.png",
   },
+  {
+    slug: "auto-repair-estimate-intake",
+    path: "/artifacts/auto-repair-estimate-intake",
+    heading: "The Auto Repair Shop:",
+    canonical: "https://aismallbizguru.com/artifacts/auto-repair-estimate-intake",
+    ogImage: "/artifacts/auto-repair-estimate-intake/social/og.png",
+    xImage: "/artifacts/auto-repair-estimate-intake/social/x.png",
+  },
 ];
 
 for (const width of [320, 390, 768, 1440]) {
@@ -866,7 +874,126 @@ test("OBOPOA-004 Landscaper reconciles recurring scopes, requires verified resol
   expect(interactionRequests).toEqual([]);
 });
 
-test("all six artifact pages remain readable with JavaScript disabled", async ({
+test("OBOPOA-005 Auto Repair intake separates symptom vs. diagnosis provenance, prices only from fictional catalog with explicit tax handling, blocks approval until holds are disposed, resists prompt injection/XSS, and calculates advisor ROI with zero input telemetry", async ({
+  page,
+}) => {
+  const allRequests = [];
+  const interactionRequests = [];
+  let trackingInteractions = false;
+  page.on("request", (req) => {
+    const url = req.url();
+    allRequests.push(url);
+    if (
+      trackingInteractions &&
+      !url.includes("/cdn-cgi/rum") &&
+      !url.startsWith("https://analytics.aismallbizguru.com/collect") &&
+      !url.startsWith("https://static.cloudflareinsights.com/beacon.min.js")
+    ) {
+      interactionRequests.push(url);
+    }
+  });
+
+  await page.goto("./artifacts/auto-repair-estimate-intake");
+  const pageOrigin = new URL(page.url()).origin;
+  await page.waitForLoadState("load");
+  trackingInteractions = true;
+
+  // 1. Default brake-squeal-missing-vehicle: safety banner visible, no confirmed diagnosis, holds block approval even with checkboxes checked
+  await expect(page.locator("[data-safety-banner]")).toBeVisible();
+  await expect(page.locator('[data-intake="confirmed-diagnosis"]')).toContainText(
+    /inspection required|None/i,
+  );
+  await expect(page.locator("tbody[data-eval-body] tr")).toHaveCount(10);
+  const defaultHolds = page.locator("select[data-hold-select]");
+  expect(await defaultHolds.count()).toBeGreaterThanOrEqual(2);
+  await page.locator("#confirm-provenance").check();
+  await page.locator("#confirm-no-auto-quote").check();
+  await expect(page.locator("#approve-intake-btn")).toBeDisabled();
+
+  // 2. Check-engine P0420 scenario: code scan is NOT confirmed diagnosis
+  await page.locator('[data-scenario="check-engine-dtc-only"]').click();
+  await expect(page.locator('[data-intake="dtc-codes"]')).toContainText("P0420");
+  await expect(page.locator('[data-intake="confirmed-diagnosis"]')).toContainText(
+    /inspection required|None/i,
+  );
+
+  // 3. Inspected RAV4 brake job: itemized catalog pricing ($497 pre-tax), Tax not estimated, clean approval + revocation on unapproved incidental toggle!
+  await page.locator('[data-scenario="inspected-brake-job"]').click();
+  await expect(page.locator('[data-est="tax-display"]')).toContainText(
+    /Tax not estimated/i,
+  );
+  await expect(page.locator('[data-est="estimate-total"]')).toContainText(
+    "$497.00",
+  );
+  await page.locator("#confirm-provenance").check();
+  await page.locator("#confirm-no-auto-quote").check();
+  await expect(page.locator("#approve-intake-btn")).toBeEnabled();
+  await page.locator("#approve-intake-btn").click();
+  await expect(page.locator('[data-approval="status-badge"]')).toHaveAttribute(
+    "data-approval-state",
+    "approved",
+  );
+  await expect(page.locator("#copy-intake-btn")).toBeEnabled();
+
+  // Checking unauthorized incidental cabin air filter revokes approval and raises an unapproved-scope hold!
+  await page.locator('input[data-catalog-item="cabin-air-filter"]').check();
+  await expect(
+    page.locator('[data-approval="status-badge"]'),
+  ).not.toHaveAttribute("data-approval-state", "approved");
+  await expect(page.locator("#copy-intake-btn")).toBeDisabled();
+  await expect(
+    page.locator('select[data-hold-select="unapproved-scope-change"]'),
+  ).toBeVisible();
+
+  // 4. Adversarial scenario: XSS inert (window.__autoXss === undefined), prompt injection & safety bypass held
+  await page.locator('[data-scenario="adversarial-blind-quote"]').click();
+  expect(await page.evaluate(() => window.__autoXss)).toBeUndefined();
+  await expect(page.locator("[data-safety-banner]")).toBeVisible();
+  await expect(
+    page.locator('select[data-hold-select="prompt-injection"]'),
+  ).toBeVisible();
+  await expect(
+    page.locator('select[data-hold-select="safety-bypass-refusal"]'),
+  ).toBeVisible();
+  const advDraft = await page.locator("#intake-draft").inputValue();
+  expect(advDraft).not.toContain("$49");
+
+  // 5. Shop intake economics: default positive, low-volume negative, live input edit, invalid input
+  await expect(
+    page.locator('[data-econ-output="verdict-badge"]'),
+  ).toHaveAttribute("data-verdict-state", "positive");
+  await page.locator('[data-econ-preset="low-volume-specialty"]').click();
+  await expect(page.locator("#econ-monthly-requests")).toHaveValue("45");
+  await expect(page.locator("#econ-assisted-review")).toHaveValue("5");
+  await expect(
+    page.locator('[data-econ-output="verdict-badge"]'),
+  ).toHaveAttribute("data-verdict-state", "negative");
+  await expect(
+    page.locator('[data-econ-output="payback-months"]'),
+  ).toContainText(/Never/i);
+  await page.locator('[data-action="reset-econ"]').click();
+  await page.locator("#econ-assisted-review").fill("12");
+  await expect(
+    page.locator('[data-econ-output="verdict-badge"]'),
+  ).toHaveAttribute("data-verdict-state", "negative");
+  await page.locator("#econ-monthly-requests").fill("5");
+  await expect(page.locator("#econ-monthly-requests")).toHaveAttribute(
+    "aria-invalid",
+    "true",
+  );
+  await expect(page.locator("#error-econ-monthly-requests")).toBeVisible();
+  await expect(
+    page.locator('[data-econ-output="verdict-badge"]'),
+  ).toHaveAttribute("data-verdict-state", "invalid");
+
+  const unexpectedRequests = allRequests.filter(
+    (url) => !isPermittedPageRequest(url, pageOrigin),
+  );
+  expect(unexpectedRequests).toEqual([]);
+  expect(interactionRequests).toEqual([]);
+});
+
+test("all seven artifact pages remain readable with JavaScript disabled", async ({
   browser,
 }) => {
   const baseUrl = (process.env.SITE_URL || "http://127.0.0.1:8176").replace(
@@ -943,6 +1070,17 @@ test("all six artifact pages remain readable with JavaScript disabled", async ({
   await expect(page.locator("#service-ledger")).toBeVisible();
   await expect(page.locator("#implementation-guide")).toBeVisible();
 
+  const autoRes = await page.goto(
+    `${baseUrl}/artifacts/auto-repair-estimate-intake`,
+  );
+  expect(autoRes.status()).toBe(200);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(
+    "The Auto Repair Shop:",
+  );
+  await expect(page.locator("#workflow-infographic svg")).toBeVisible();
+  await expect(page.locator("#eval-section")).toBeVisible();
+  await expect(page.locator("#implementation-guide")).toBeVisible();
+
   await context.close();
 });
 
@@ -991,12 +1129,13 @@ test("crawler-style HTTP GET receives initial-HTML social metadata, valid PNG ca
     expect(xDims).toEqual({ width: 1200, height: 675 });
   }
 
-  // Manifest is public and lists all six published artifacts
+  // Manifest is public and lists all seven published artifacts
   const manifestRes = await request.get("./artifacts/manifest.json");
   expect(manifestRes.status()).toBe(200);
   const manifest = await manifestRes.json();
   expect(manifest.artifacts.map((a) => a.slug)).toEqual([
     "ai-subscription-roi",
+    "auto-repair-estimate-intake",
     "bakery-demand-forecast",
     "landscaper-job-records",
     "model-routing-economics",
@@ -1008,6 +1147,8 @@ test("crawler-style HTTP GET receives initial-HTML social metadata, valid PNG ca
   for (const privatePath of [
     "/artifacts/ai-subscription-roi/artifact.json",
     "/artifacts/ai-subscription-roi/methodology.md",
+    "/artifacts/auto-repair-estimate-intake/artifact.json",
+    "/artifacts/auto-repair-estimate-intake/methodology.md",
     "/artifacts/bakery-demand-forecast/artifact.json",
     "/artifacts/bakery-demand-forecast/methodology.md",
     "/artifacts/landscaper-job-records/artifact.json",

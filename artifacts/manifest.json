@@ -35,6 +35,32 @@
       }
     },
     {
+      "slug": "auto-repair-estimate-intake",
+      "title": "OBOPOA-005: The Auto Repair Shop — Estimate Intake Without Invented Prices",
+      "shortTitle": "The Auto Repair Shop (OBOPOA-005)",
+      "series": "One Business. One Problem. One Automation.",
+      "seriesCode": "OBOPOA-005",
+      "category": "Automotive Service & Estimating",
+      "evidenceLevel": "synthetic-test",
+      "evidenceLabel": "Synthetic test · Estimate intake",
+      "summary": "Interactive synthetic auto-shop estimate intake demo separating customer symptoms, DTC scans, verified technician findings, catalog-grounded pricing, and customer authorization—with zero invented diagnoses or blind quotes.",
+      "canonicalPath": "/artifacts/auto-repair-estimate-intake",
+      "canonicalUrl": "https://aismallbizguru.com/artifacts/auto-repair-estimate-intake",
+      "publishedDate": "2026-11-28",
+      "updatedDate": "2026-11-28",
+      "assumptionsSummary": "Uses four clearly fictional repair requests with non-real VIN placeholders, a fictional rate/parts catalog, deterministic browser rules (not live AI or automotive diagnostics), and illustrative shop-advisor economics.",
+      "social": {
+        "ogImage": "https://aismallbizguru.com/artifacts/auto-repair-estimate-intake/social/og.png",
+        "ogImageAlt": "AI Small Business Guru — OBOPOA-005 The Auto Repair Shop: interactive estimate intake demo separating symptoms, technician findings, catalog pricing, and authorization.",
+        "ogWidth": 1200,
+        "ogHeight": 630,
+        "xImage": "https://aismallbizguru.com/artifacts/auto-repair-estimate-intake/social/x.png",
+        "xImageAlt": "AI Small Business Guru — OBOPOA-005 Auto Repair Shop safe estimate intake workflow with provenance tracking, lifecycle holds, and administrative ROI calculator.",
+        "xWidth": 1200,
+        "xHeight": 675
+      }
+    },
+    {
       "slug": "bakery-demand-forecast",
       "title": "OBOPOA-002: The Bakery — How Much Should We Bake Tomorrow?",
       "shortTitle": "The Bakery (OBOPOA-002)",
