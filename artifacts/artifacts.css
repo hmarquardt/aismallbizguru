@@ -1416,6 +1416,7 @@
 .wrap-table td {
   white-space: normal;
   vertical-align: top;
+  overflow-wrap: anywhere;
 }
 .wrap-table .status-pill {
   white-space: nowrap;
@@ -1515,6 +1516,70 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   max-width: 100%;
+}
+
+/* 3i. TOOL-003 AI Shopping Readiness diagnostic pills & layer tabs */
+.status-pill[data-status-kind="pass"] {
+  background: #e6efe2;
+  color: #173f35;
+}
+.status-pill[data-status-kind="fail"] {
+  background: #8b1e1f;
+  color: var(--white);
+}
+.status-pill[data-status-kind="warn"] {
+  background: #fbf2d9;
+  color: #6b3f02;
+}
+.status-pill[data-status-kind="unknown"],
+.status-pill[data-status-kind="na"] {
+  background: #e8e9e2;
+  color: #46554e;
+}
+.layer-group {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: #fdfdf9;
+  min-width: 0;
+  max-width: 100%;
+}
+.layer-group summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 13.5px;
+  color: var(--ink);
+}
+.layer-group[open] summary {
+  margin-bottom: 12px;
+}
+.audit-summary-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.source-cite-list {
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 10px;
+}
+.source-cite-list li {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--green);
+  border-radius: 4px;
+  background: var(--white);
+  font-size: 13.5px;
+  color: var(--muted);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.source-cite-list a {
+  overflow-wrap: anywhere;
+}
+.source-cite-list strong {
+  color: var(--ink);
 }
 
 .sr-only {

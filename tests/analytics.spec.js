@@ -78,6 +78,7 @@ test("each public page sends exactly one page view for the registered site", asy
     "/artifacts/landscaper-job-records",
     "/artifacts/auto-repair-estimate-intake",
     "/artifacts/property-maintenance-triage",
+    "/artifacts/ai-shopping-readiness",
   ];
   for (const path of paths) {
     const response = await page.goto(`.${path}`);

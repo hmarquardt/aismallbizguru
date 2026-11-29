@@ -107,6 +107,14 @@ const artifactPages = [
     ogImage: "/artifacts/property-maintenance-triage/social/og.png",
     xImage: "/artifacts/property-maintenance-triage/social/x.png",
   },
+  {
+    slug: "ai-shopping-readiness",
+    path: "/artifacts/ai-shopping-readiness",
+    heading: "AI Shopping Readiness:",
+    canonical: "https://aismallbizguru.com/artifacts/ai-shopping-readiness",
+    ogImage: "/artifacts/ai-shopping-readiness/social/og.png",
+    xImage: "/artifacts/ai-shopping-readiness/social/x.png",
+  },
 ];
 
 for (const width of [320, 390, 768, 1440]) {
@@ -1149,7 +1157,117 @@ test("Property manager triage separates provenance, enforces duplicate boundarie
   expect(interactionRequests).toEqual([]);
 });
 
-test("all eight artifact pages remain readable with JavaScript disabled", async ({
+test("AI Shopping Readiness compares all four layers, repairs discrepancies safely, handles handmade GTIN/JSON errors/XSS, and runs cost-first effort planning with zero input telemetry", async ({
+  page,
+}) => {
+  const allRequests = [];
+  const interactionRequests = [];
+  let trackingInteractions = false;
+  page.on("request", (req) => {
+    const url = req.url();
+    allRequests.push(url);
+    if (
+      trackingInteractions &&
+      !url.includes("/cdn-cgi/rum") &&
+      !url.startsWith("https://analytics.aismallbizguru.com/collect") &&
+      !url.startsWith("https://static.cloudflareinsights.com/beacon.min.js")
+    ) {
+      interactionRequests.push(url);
+    }
+  });
+
+  await page.goto("./artifacts/ai-shopping-readiness");
+  const pageOrigin = new URL(page.url()).origin;
+  await page.waitForLoadState("load");
+  trackingInteractions = true;
+
+  // Scenario 1: Consistent camp mug passes technical checks while AI outcome remains Unknown / Unguaranteed
+  await expect(page.locator('[data-sr="overall-badge"]')).toHaveAttribute(
+    "data-rec-state",
+    "clean",
+  );
+  await expect(page.locator('[data-sr="discovery-outcome"]')).toContainText(
+    /Unknown|Unguaranteed/i,
+  );
+  await expect(page.locator("[data-unsafe-banner]")).toBeHidden();
+
+  // Scenario 2: Price / stock / currency conflict + stale feed -> FAILs, then sync repairs cleanly
+  await page.locator('[data-sr-scenario="price-stock-conflict"]').click();
+  await expect(page.locator('[data-sr="overall-badge"]')).toHaveAttribute(
+    "data-rec-state",
+    "blocked",
+  );
+  await expect(page.locator("[data-sr-matrix]")).toContainText(/CAD|38\.00/);
+  await page.locator("#apply-canonical-sync-btn").click();
+  await expect(page.locator('[data-sr="overall-badge"]')).not.toHaveAttribute(
+    "data-rec-state",
+    "blocked",
+  );
+  await expect(page.locator('[data-sr="safe-jsonld-output"]')).not.toContainText(
+    "aggregateRating",
+  );
+
+  // Scenario 3: Custom handmade variant + JS-only + robots block -> GTIN NOT APPLICABLE, crawler FAILs remain
+  await page.locator('[data-sr-scenario="variant-crawler-broken"]').click();
+  await expect(page.locator("[data-sr-matrix]")).toContainText(
+    /NOT APPLICABLE/i,
+  );
+  await expect(page.locator("[data-sr-matrix]")).toContainText(
+    /OAI-SearchBot|JS|initial HTML/i,
+  );
+
+  // Scenario 4: Malformed JSON + XSS payload -> syntax error flagged, XSS never executed, </script escaped
+  await page.locator('[data-sr-scenario="malformed-adversarial"]').click();
+  await expect(page.locator("[data-unsafe-banner]")).toBeVisible();
+  await expect(page.locator("#error-jsonld-input")).toBeVisible();
+  expect(await page.evaluate(() => window.__shopXss)).toBeUndefined();
+  await expect(page.locator('[data-sr="safe-jsonld-output"]')).not.toContainText(
+    "</script>",
+  );
+
+  // Reproducible 12-case evaluation renders exact counts and EVAL-SR12 prose-contradiction limitation
+  await expect(page.locator('[data-eval="total-cases"]')).toHaveText("12 cases");
+  await expect(page.locator('[data-eval="exact-passes"]')).toContainText(
+    "11 / 12",
+  );
+  await expect(page.locator("[data-eval-body]")).toContainText("EVAL-SR12");
+
+  // Cost-first effort calculator defaults to unproven cost-only planning ($2,964.00)
+  await expect(
+    page.locator('[data-eff-output="verdict-badge"]'),
+  ).toHaveAttribute("data-verdict-state", "caution");
+  await expect(
+    page.locator('[data-eff-output="first-year-total-cost"]'),
+  ).toHaveText("$2,964.00");
+  await expect(
+    page.locator('[data-eff-output="optional-net-value"]'),
+  ).toContainText(/Unproven/i);
+
+  // Small-shop preset with $120/mo assumed lift -> negative Year 1 net (-$1,236.00)
+  await page.locator('[data-eff-preset="small-shop-negative-test"]').click();
+  await expect(
+    page.locator('[data-eff-output="verdict-badge"]'),
+  ).toHaveAttribute("data-verdict-state", "negative");
+  await expect(
+    page.locator('[data-eff-output="optional-net-value"]'),
+  ).toContainText("-$1,236.00");
+
+  // Invalid effort input triggers inline error
+  await page.locator("#eff-broken-pct").fill("150");
+  await expect(page.locator("#eff-broken-pct")).toHaveAttribute(
+    "aria-invalid",
+    "true",
+  );
+  await expect(page.locator("#error-eff-broken-pct")).toBeVisible();
+
+  const unexpectedRequests = allRequests.filter(
+    (url) => !isPermittedPageRequest(url, pageOrigin),
+  );
+  expect(unexpectedRequests).toEqual([]);
+  expect(interactionRequests).toEqual([]);
+});
+
+test("all nine artifact pages remain readable with JavaScript disabled", async ({
   browser,
 }) => {
   const baseUrl = (process.env.SITE_URL || "http://127.0.0.1:8176").replace(
@@ -1248,6 +1366,15 @@ test("all eight artifact pages remain readable with JavaScript disabled", async 
   await expect(page.locator("#synthetic-eval")).toBeVisible();
   await expect(page.locator("#blueprint")).toBeVisible();
 
+  const srRes = await page.goto(`${baseUrl}/artifacts/ai-shopping-readiness`);
+  expect(srRes.status()).toBe(200);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(
+    "AI Shopping Readiness:",
+  );
+  await expect(page.locator("#workflow-diagram svg")).toBeVisible();
+  await expect(page.locator("#platform-sources")).toBeVisible();
+  await expect(page.locator("#implementation-guide")).toBeVisible();
+
   await context.close();
 });
 
@@ -1296,11 +1423,12 @@ test("crawler-style HTTP GET receives initial-HTML social metadata, valid PNG ca
     expect(xDims).toEqual({ width: 1200, height: 675 });
   }
 
-  // Manifest is public and lists all eight published artifacts
+  // Manifest is public and lists all nine published artifacts
   const manifestRes = await request.get("./artifacts/manifest.json");
   expect(manifestRes.status()).toBe(200);
   const manifest = await manifestRes.json();
   expect(manifest.artifacts.map((a) => a.slug)).toEqual([
+    "ai-shopping-readiness",
     "ai-subscription-roi",
     "auto-repair-estimate-intake",
     "bakery-demand-forecast",
@@ -1313,6 +1441,8 @@ test("crawler-style HTTP GET receives initial-HTML social metadata, valid PNG ca
 
   // Source-only files must NOT be published
   for (const privatePath of [
+    "/artifacts/ai-shopping-readiness/artifact.json",
+    "/artifacts/ai-shopping-readiness/methodology.md",
     "/artifacts/ai-subscription-roi/artifact.json",
     "/artifacts/ai-subscription-roi/methodology.md",
     "/artifacts/auto-repair-estimate-intake/artifact.json",
