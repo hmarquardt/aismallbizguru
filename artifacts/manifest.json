@@ -9,6 +9,32 @@
   },
   "artifacts": [
     {
+      "slug": "ai-shopping-readiness",
+      "title": "AI Shopping Readiness: Product Data Consistency and Discovery Preparation",
+      "shortTitle": "AI Shopping Readiness",
+      "series": "Decision Tools",
+      "seriesCode": "TOOL-003",
+      "category": "Commerce & Discovery Readiness",
+      "evidenceLevel": "synthetic-test",
+      "evidenceLabel": "Synthetic test · Data audit",
+      "summary": "Browser-local synthetic product data consistency simulator comparing canonical catalog truth, visible product pages, Product/Offer JSON-LD, illustrative merchant feeds, and crawler snapshots—distinguishing documented requirements from optional enhancements without promising AI rankings.",
+      "canonicalPath": "/artifacts/ai-shopping-readiness",
+      "canonicalUrl": "https://aismallbizguru.com/artifacts/ai-shopping-readiness",
+      "publishedDate": "2026-11-28",
+      "updatedDate": "2026-11-28",
+      "assumptionsSummary": "Uses four fictional merchant scenarios (.example domains), deterministic client-side diagnostics grounded in OpenAI and Google merchant documentation checked 2026-11-28, and a cost-first implementation-effort calculator. Performs zero external crawling and never guarantees AI shopping inclusion or ranking.",
+      "social": {
+        "ogImage": "https://aismallbizguru.com/artifacts/ai-shopping-readiness/social/og.png",
+        "ogImageAlt": "AI Small Business Guru — AI Shopping Readiness: interactive browser-local product data consistency and discovery preparation simulator.",
+        "ogWidth": 1200,
+        "ogHeight": 630,
+        "xImage": "https://aismallbizguru.com/artifacts/ai-shopping-readiness/social/x.png",
+        "xImageAlt": "AI Small Business Guru — AI Shopping Readiness simulator comparing canonical product truth, visible HTML, JSON-LD Offer, and illustrative merchant feeds.",
+        "xWidth": 1200,
+        "xHeight": 675
+      }
+    },
+    {
       "slug": "ai-subscription-roi",
       "title": "AI Subscription ROI Calculator",
       "shortTitle": "AI Subscription ROI",

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "slug": "ai-shopping-readiness",
+  "title": "AI Shopping Readiness: Product Data Consistency and Discovery Preparation",
+  "shortTitle": "AI Shopping Readiness",
+  "series": "Decision Tools",
+  "seriesCode": "TOOL-003",
+  "status": "published",
+  "evidenceLevel": "synthetic-test",
+  "evidenceLabel": "Synthetic test · Data audit",
+  "category": "Commerce & Discovery Readiness",
+  "summary": "Browser-local synthetic product data consistency simulator comparing canonical catalog truth, visible product pages, Product/Offer JSON-LD, illustrative merchant feeds, and crawler snapshots—distinguishing documented requirements from optional enhancements without promising AI rankings.",
+  "canonicalPath": "/artifacts/ai-shopping-readiness",
+  "publishedDate": "2026-11-28",
+  "updatedDate": "2026-11-28",
+  "assumptionsSummary": "Uses four fictional merchant scenarios (.example domains), deterministic client-side diagnostics grounded in OpenAI and Google merchant documentation checked 2026-11-28, and a cost-first implementation-effort calculator. Performs zero external crawling and never guarantees AI shopping inclusion or ranking.",
+  "ctaLabel": "Audit your product catalog data before investing in feeds",
+  "social": {
+    "ogTitle": "AI Shopping Readiness: Product Data Consistency Simulator | AI Small Business Guru",
+    "ogDescription": "Compare canonical product truth, visible pages, Product/Offer JSON-LD, and merchant feeds locally. Distinguish documented requirements from optional enhancements—no fake AI ranking promises.",
+    "xTitle": "AI Shopping Readiness: Product data consistency without fake ranking scores",
+    "xDescription": "Browser-local product audit simulator: check price/stock/currency alignment across page, JSON-LD, and feed, inspect crawler snapshots, generate safe sanitized markup, and estimate cleanup effort.",
+    "cardEyebrow": "Artifact Library · Decision Tool · TOOL-003",
+    "cardHeadline": "AI Shopping Readiness: Product Data Consistency",
+    "cardSubheadline": "Check price, availability, variant, URL, and freshness alignment across page, JSON-LD, and feed—without fake AI ranking promises.",
+    "cardMetrics": [
+      { "label": "Evidence state", "value": "Synthetic test · 12 cases" },
+      { "label": "Compares", "value": "Truth · Page · JSON-LD · Feed" },
+      { "label": "Guarantee", "value": "Eligibility only · never rank" }
+    ],
+    "ogImage": "/artifacts/ai-shopping-readiness/social/og.png",
+    "ogImageAlt": "AI Small Business Guru — AI Shopping Readiness: interactive browser-local product data consistency and discovery preparation simulator.",
+    "ogWidth": 1200,
+    "ogHeight": 630,
+    "xImage": "/artifacts/ai-shopping-readiness/social/x.png",
+    "xImageAlt": "AI Small Business Guru — AI Shopping Readiness simulator comparing canonical product truth, visible HTML, JSON-LD Offer, and illustrative merchant feeds.",
+    "xWidth": 1200,
+    "xHeight": 675
+  },
+  "publishFiles": [
+    "index.html",
+    "auditor.js",
+    "social/og.png",
+    "social/x.png"
+  ]
+}

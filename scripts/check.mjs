@@ -33,6 +33,8 @@ const autoPage = readFileSync("artifacts/auto-repair-estimate-intake/index.html"
 const autoJs = readFileSync("artifacts/auto-repair-estimate-intake/intake.js", "utf8");
 const pmPage = readFileSync("artifacts/property-maintenance-triage/index.html", "utf8");
 const pmJs = readFileSync("artifacts/property-maintenance-triage/triage.js", "utf8");
+const srPage = readFileSync("artifacts/ai-shopping-readiness/index.html", "utf8");
+const srJs = readFileSync("artifacts/ai-shopping-readiness/auditor.js", "utf8");
 const worker = readFileSync("site-worker.mjs", "utf8");
 const build = readFileSync("scripts/build.mjs", "utf8");
 const analyticsJs = readFileSync("analytics.js", "utf8");
@@ -416,6 +418,16 @@ assert(pmPage.includes("not live AI"), "Property manager artifact must explicitl
 assert(
   !/\bfetch\s*\(|XMLHttpRequest|sendBeacon|document\.cookie|localStorage|sessionStorage|navigator\.credentials|innerHTML|mailto:/.test(pmJs),
   "Property manager triage demo must not perform network requests, store user data, use innerHTML, or trigger mailto",
+);
+assert(
+  loadedArtifacts.some((item) => item.slug === "ai-shopping-readiness" && item.status === "published"),
+  "Expected ai-shopping-readiness to be published in artifacts/",
+);
+assert(srPage.includes("Evidence: Synthetic test"), "AI Shopping Readiness artifact must visibly display its synthetic-test evidence state");
+assert(srPage.includes("not an AI ranker"), "AI Shopping Readiness artifact must explicitly distinguish deterministic checks from AI ranking prediction");
+assert(
+  !/\bfetch\s*\(|XMLHttpRequest|sendBeacon|document\.cookie|localStorage|sessionStorage|navigator\.credentials|innerHTML|mailto:/.test(srJs),
+  "AI Shopping Readiness auditor must not perform network requests, store user data, use innerHTML, or trigger mailto",
 );
 
 // The portfolio publishes two live products with self-hosted assets.
