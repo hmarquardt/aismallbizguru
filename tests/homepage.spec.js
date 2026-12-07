@@ -8,7 +8,7 @@ for (const width of [320, 390, 768, 1440]) {
     const response = await page.goto("./");
     expect(response.status()).toBe(200);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-      "Better Tools.Less Busywork.All Yours.",
+      "AI Small Business Guru",
     );
     expect(
       await page.evaluate(
@@ -74,7 +74,7 @@ for (const width of [320, 390, 768, 1440]) {
 test("metadata, assets and published revision", async ({ page, request }) => {
   await page.goto("./");
   await expect(page).toHaveTitle(
-    "AI Small Business Guru | Better Tools. Less Busywork.",
+    "AI Small Business Guru | Articles, Tools and Custom Software",
   );
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     "href",

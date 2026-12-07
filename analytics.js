@@ -10,6 +10,8 @@
    - `contact_cta_click`: clicks on contact links (`method` is `form` or `email`,
      `placement`, and optional allowlisted `source_artifact` when clicked from an
      artifact page).
+   - `article_engaged`: once after 30 continuous visible seconds and reaching
+     halfway through the article body (no content properties).
    - `live_app_click`: clicks from a case study or portfolio card to a live app.
    - `contact_submit`: sent by contact.js only after `/api/contact` confirms
      success (`category`, plus optional session-scoped `source_artifact` if a
@@ -235,6 +237,8 @@
     var props = rawProps && typeof rawProps === "object" && !Array.isArray(rawProps) ? rawProps : {};
     var out = {};
 
+    if (name === "article_engaged" && /^\/articles\/[a-z0-9-]+\/?$/.test(window.location.pathname)) return out;
+
     if (name === "contact_cta_click") {
       if (!ALLOWED_CONTACT_METHODS[props.method]) return null;
       var placement = cleanToken(props.placement);
@@ -295,7 +299,7 @@
         path: window.location.pathname,
         session: session,
         event_uid: randomToken("e_"),
-        referrer: document.referrer || undefined,
+        referrer: document.referrer ? new URL(document.referrer).origin : undefined,
         utm: utm(),
         props: props || undefined
       };
@@ -342,6 +346,7 @@
     var slug = currentArtifactSlug();
     if (slug) recordLastArtifact(slug);
     send("pageview", "pageview");
+
   }
 
   function contactPlacement(anchor) {
