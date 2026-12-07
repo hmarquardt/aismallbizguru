@@ -60,12 +60,12 @@ function byline(a) {
 
 function card(a, label) {
   return `<div class="editorial-card">
-    <img src="${cover(a)}" width="1200" height="630" alt="${escape(a.imageAlt)}" loading="lazy">
+    <img src="${cover(a)}" width="1200" height="630" alt="${escape(a.imageAlt)}">
     <div><p class="eyebrow">${escape(label)}</p><h2><a href="${pathOf(a)}">${escape(a.title)}</a></h2>
     <p>${escape(a.subtitle)}</p>${byline(a)}</div></div>`;
 }
 
-function page({ title, description, path, article, image, schema, header, main }) {
+function page({ title, description, path, article, image, schema, header, footer, main }) {
   const url = SITE_ORIGIN + path;
   const tags = [
     ["og:title", title], ["og:description", description], ["og:url", url], ["og:type", article ? "article" : "website"],
@@ -80,10 +80,10 @@ function page({ title, description, path, article, image, schema, header, main }
 ${tags.map(([key, value]) => `<meta ${key.startsWith("twitter:") ? "name" : "property"}="${key}" content="${escape(value)}">`).join("\n")}
 <script type="application/ld+json">${JSON.stringify(schema).replaceAll("<", "\\u003c")}</script>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/articles.css">
-<script src="/site.js" defer></script><script src="/analytics.js" defer></script></head>
+<script src="/site.js" defer></script><script src="/analytics.js" defer></script>${article ? '<script src="/article.js" defer></script>' : ""}</head>
 <body><a class="skip-link" href="#main">Skip to content</a>${header}
-<main id="main" class="wrap editorial"><nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / ${article ? '<a href="/articles">Articles</a> / ' : ""}<span aria-current="page">${escape(title)}</span></nav>${main}</main>
-<footer class="wrap footer"><a href="/">${brand}</a><a href="/rss.xml">Article RSS feed</a></footer></body></html>\n`;
+<main id="main" tabindex="-1" class="wrap editorial"><nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / ${article ? '<a href="/articles">Articles</a> / ' : ""}<span aria-current="page">${escape(title)}</span></nav>${main}</main>
+${footer}</body></html>\n`;
 }
 
 function links(title, items) {
@@ -96,7 +96,8 @@ export function publishEditorial(root, out, artifacts) {
   const artifactMap = new Map(artifacts.filter(a => a.status === "published").map(a => [a.slug, a]));
   const homePath = join(out, "index.html");
   const home = readFileSync(homePath, "utf8");
-  const header = home.match(/<header class="site-header">[\s\S]*?<\/header>/)[0].replaceAll('href="#', 'href="/#').replace('href="/#top"', 'href="/"');
+  const header = home.match(/<header class="site-header">[\s\S]*?<\/header>/)[0].replaceAll('href="#', 'href="/#').replace('href="/#main"', 'href="/"');
+  const footer = home.match(/<footer class="wrap footer">[\s\S]*?<\/footer>/)[0].replace('href="#main"', 'href="/"').replace("</footer>", '<a href="/rss.xml">Article RSS feed</a></footer>');
   const section = join(out, "articles");
   mkdirSync(section, { recursive: true });
   for (const a of articles) {
@@ -125,14 +126,14 @@ export function publishEditorial(root, out, artifacts) {
     const folder = join(section, a.slug);
     mkdirSync(folder, { recursive: true });
     copyFileSync(a.imageFile, join(folder, a.image));
-    writeFileSync(join(folder, "index.html"), page({ ...a, article: a, image: a, path: pathOf(a), main, schema, header }));
+    writeFileSync(join(folder, "index.html"), page({ ...a, article: a, image: a, path: pathOf(a), main, schema, header, footer }));
   }
   const path = "/articles";
   const description = "Practical perspectives on software, AI and the work of running a small business.";
   const main = `<header class="editorial-heading"><h1>Articles</h1><p class="editorial-deck">${description}</p></header>${articles.map(a => card(a, a.category)).join("")}`;
-  writeFileSync(join(section, "index.html"), page({ title: "Articles", description, path, image: articles[0], header: header.replace('href="/articles"', 'href="/articles" aria-current="page"'), main, schema: { "@context": "https://schema.org", "@type": "CollectionPage", name: "Articles", url: SITE_ORIGIN + path } }));
+  writeFileSync(join(section, "index.html"), page({ title: "Articles", description, path, image: articles[0], footer, header: header.replace('href="/articles"', 'href="/articles" aria-current="page"'), main, schema: { "@context": "https://schema.org", "@type": "CollectionPage", name: "Articles", url: SITE_ORIGIN + path } }));
   assert(home.includes("<!-- latest-editorial -->"), "Missing homepage editorial slot");
-  const feature = articles.length ? `<section class="wrap editorial-feature" aria-label="Latest article">${card(articles[0], "Latest article")}<a href="/articles">Browse all articles</a></section>` : "";
+  const feature = articles.length ? card(articles[0], "Latest article") : "";
   writeFileSync(homePath, home.replace("<!-- latest-editorial -->", () => feature));
   const items = articles.map(a => {
     const url = SITE_ORIGIN + pathOf(a);

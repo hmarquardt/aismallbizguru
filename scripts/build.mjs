@@ -14,6 +14,7 @@ const CORE_FILES = [
   "work/fruiting-forecast.html",
   "styles.css",
   "articles.css",
+  "article.js",
   "getting-started.css",
   "contact.css",
   "work.css",

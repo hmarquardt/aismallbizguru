@@ -237,7 +237,7 @@
     var props = rawProps && typeof rawProps === "object" && !Array.isArray(rawProps) ? rawProps : {};
     var out = {};
 
-    if (name === "article_engaged" && document.querySelector("[data-editorial-body]")) return out;
+    if (name === "article_engaged" && /^\/articles\/[a-z0-9-]+\/?$/.test(window.location.pathname)) return out;
 
     if (name === "contact_cta_click") {
       if (!ALLOWED_CONTACT_METHODS[props.method]) return null;
@@ -346,34 +346,7 @@
     var slug = currentArtifactSlug();
     if (slug) recordLastArtifact(slug);
     send("pageview", "pageview");
-    var body = document.querySelector("[data-editorial-body]");
-    if (body && !privacyOptOut()) observeArticle(body);
-  }
 
-  function observeArticle(body) {
-    var visibleLongEnough = false;
-    var timer;
-    function checkDepth() {
-      if (!visibleLongEnough || document.hidden) return;
-      var bounds = body.getBoundingClientRect();
-      if (bounds.top + bounds.height / 2 > window.innerHeight) return;
-      window.removeEventListener("scroll", checkDepth);
-      document.removeEventListener("visibilitychange", startTimer);
-      track("article_engaged");
-    }
-    function startTimer() {
-      window.clearTimeout(timer);
-      visibleLongEnough = false;
-      if (!document.hidden) {
-        timer = window.setTimeout(function () {
-          visibleLongEnough = true;
-          checkDepth();
-        }, 30000);
-      }
-    }
-    window.addEventListener("scroll", checkDepth, { passive: true });
-    document.addEventListener("visibilitychange", startTimer);
-    startTimer();
   }
 
   function contactPlacement(anchor) {

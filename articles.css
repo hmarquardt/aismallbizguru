@@ -79,3 +79,17 @@
 @media (max-width: 700px) {
   .editorial-card { grid-template-columns: 1fr; }
 }
+.editorial-feature {
+  padding-top: clamp(1rem, 3vw, 2.5rem);
+  border-bottom: 1px solid var(--line);
+}
+.editorial-feature h1 {
+  font: 600 clamp(1.8rem, 5vw, 4.8rem)/1.1 Georgia, serif;
+  letter-spacing: -.045em;
+  padding-bottom: .28em;
+}
+.editorial-feature .editorial-card { border-top: 3px solid var(--green); }
+@media (min-width: 701px) {
+  .editorial-feature .editorial-card { grid-template-columns: 1.15fr 1fr; }
+  .editorial-feature .editorial-card img { grid-column: 2; grid-row: 1; }
+}

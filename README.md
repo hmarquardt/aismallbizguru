@@ -293,3 +293,7 @@ This release follows the current ownership-led brief and dark-green palette wher
 it supersedes older package/pricing copy and gold accents. Neither reference is
 published. Automated secret checks cover common patterns, not every possible
 credential; review diffs before committing.
+
+## Editorial publishing
+
+Articles are built from Markdown in `content/articles/`. See the [publishing workflow](docs/editorial/README.md), [draft template](docs/editorial/template.md) and [editorial backlog](docs/editorial/backlog.md).
