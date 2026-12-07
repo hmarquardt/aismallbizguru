@@ -30,7 +30,7 @@ With authorized Cloudflare/Wrangler read-only access to `cflab-analytics`:
 npm run analytics:report -- --from 2026-11-01 --to 2026-11-30 --annotation "Post-instrumentation release"
 ```
 
-Pass `--json` for machine-readable output or `--fixture <path>` to run deterministically against a saved JSON snapshot.
+Pass `--json` for machine-readable output or `--fixture <path>` to run deterministically against a saved JSON snapshot. By default, `npm run analytics:report` excludes the production verification campaign `editorial-launch-verification` and any downstream rows from its verification sessions (while leaving the underlying D1 rows intact for audit; pass `--include-verification` for an unfiltered audit view). For editorial article reporting queries, see [`docs/editorial/analytics.md`](editorial/analytics.md).
 
 ## Minimum Evidence Before Revising Editorial / X Cadence
 

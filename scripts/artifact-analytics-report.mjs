@@ -16,6 +16,9 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const SITE_PUBLIC_ID = "as_4YsDnNOcpAQq4l1ARNY2pl";
+export const EXCLUDED_VERIFICATION_CAMPAIGNS = new Set([
+  "editorial-launch-verification",
+]);
 export const X_REFERRER_HOSTS = new Set([
   "t.co",
   "x.com",
@@ -87,10 +90,32 @@ export function buildArtifactAnalyticsReport({
   from = null,
   to = null,
   annotation = "",
+  excludeVerification = true,
 }) {
   const slugList = [...publishedSlugs].sort();
   const knownSlugs = new Set(slugList);
-  const sorted = [...events].sort(
+  const verificationSessions = new Set();
+  for (const row of events) {
+    if (
+      row.session_id &&
+      EXCLUDED_VERIFICATION_CAMPAIGNS.has(row.utm_campaign || "")
+    ) {
+      verificationSessions.add(row.session_id);
+    }
+  }
+  const filteredEvents = [];
+  let excludedVerificationRows = 0;
+  for (const row of events) {
+    const isVerification =
+      EXCLUDED_VERIFICATION_CAMPAIGNS.has(row.utm_campaign || "") ||
+      Boolean(row.session_id && verificationSessions.has(row.session_id));
+    if (excludeVerification && isVerification) {
+      excludedVerificationRows += 1;
+      continue;
+    }
+    filteredEvents.push(row);
+  }
+  const sorted = [...filteredEvents].sort(
     (a, b) =>
       Number(a.received_at_ms || 0) - Number(b.received_at_ms || 0) ||
       Number(a.id || 0) - Number(b.id || 0),
@@ -354,6 +379,8 @@ export function buildArtifactAnalyticsReport({
     annotation,
     totals: {
       totalRows: sorted.length,
+      excludedVerificationRows,
+      excludedVerificationSessions: excludeVerification ? verificationSessions.size : 0,
       totalPageviews,
       totalCustomEvents,
       siteSessions: siteSessions.size,
@@ -416,6 +443,9 @@ export function formatMarkdownReport(report) {
   }
   lines.push(
     `- **Privacy & Attribution Caveats:** Anonymous 30-minute \`sessionStorage\` sessions (not unique humans); DNT/GPC visits excluded; last-touch session-scoped \`source_artifact\` attribution (30-min window); \`mailto:\` email clicks cannot be confirmed as sent.`,
+  );
+  lines.push(
+    `- **Verification Exclusion:** \`editorial-launch-verification\` rows and sessions excluded from audience totals (${totals.excludedVerificationRows} rows across ${totals.excludedVerificationSessions} sessions filtered; underlying D1 records preserved for audit).`,
   );
   lines.push("");
   lines.push("## Funnel Summary");
@@ -537,6 +567,7 @@ function parseCliArgs(argv) {
     to: null,
     fixture: null,
     json: false,
+    includeVerification: false,
     annotation: "",
     cflabConfig: resolve(process.cwd(), "../aismallbizguru-cflab/wrangler.analytics.jsonc"),
   };
@@ -547,6 +578,7 @@ function parseCliArgs(argv) {
     else if (flag === "--fixture" && argv[i + 1]) args.fixture = argv[++i];
     else if (flag === "--cflab-config" && argv[i + 1]) args.cflabConfig = argv[++i];
     else if (flag === "--annotation" && argv[i + 1]) args.annotation = argv[++i];
+    else if (flag === "--include-verification") args.includeVerification = true;
     else if (flag === "--json") args.json = true;
   }
   return args;
@@ -575,6 +607,7 @@ if (isMain) {
     from: args.from,
     to: args.to,
     annotation: args.annotation,
+    excludeVerification: !args.includeVerification,
   });
   if (args.json) {
     console.log(JSON.stringify(report, null, 2));

@@ -266,3 +266,73 @@ test("empty event set produces safe zero/unknown report without NaN", () => {
   assert(md.includes("`none`"));
   assert(!md.includes("NaN"));
 });
+
+test("editorial-launch-verification campaign and its downstream session rows are excluded by default", () => {
+  const events = [
+    {
+      id: 100,
+      received_at_ms: 1000,
+      site_day: "2026-12-07",
+      event_kind: "pageview",
+      event_name: "pageview",
+      session_id: "s_qa",
+      pathname: "/articles/stop-settling-for-software-that-almost-works",
+      utm_source: "release-check",
+      utm_medium: "qa",
+      utm_campaign: "editorial-launch-verification",
+      props_json: null,
+    },
+    {
+      id: 101,
+      received_at_ms: 2000,
+      site_day: "2026-12-07",
+      event_kind: "pageview",
+      event_name: "pageview",
+      session_id: "s_qa",
+      pathname: "/artifacts/bakery-demand-forecast",
+      utm_source: null,
+      utm_medium: null,
+      utm_campaign: null,
+      props_json: null,
+    },
+    {
+      id: 102,
+      received_at_ms: 3000,
+      site_day: "2026-12-07",
+      event_kind: "pageview",
+      event_name: "pageview",
+      session_id: "s_real",
+      pathname: "/artifacts/bakery-demand-forecast",
+      utm_source: "x",
+      utm_medium: "social",
+      utm_campaign: "stop-settling-for-software-that-almost-works",
+      props_json: null,
+    },
+  ];
+
+  const audienceReport = buildArtifactAnalyticsReport({
+    events,
+    publishedSlugs: SLUGS,
+  });
+  assert.equal(audienceReport.totals.excludedVerificationRows, 2);
+  assert.equal(audienceReport.totals.excludedVerificationSessions, 1);
+  assert.equal(audienceReport.totals.totalPageviews, 1);
+  assert.equal(audienceReport.totals.artifactAreaSessions, 1);
+  const bakery = audienceReport.artifacts.find(
+    (item) => item.slug === "bakery-demand-forecast",
+  );
+  assert.equal(bakery.pageviews, 1);
+  assert.equal(bakery.sessions, 1);
+
+  const auditReport = buildArtifactAnalyticsReport({
+    events,
+    publishedSlugs: SLUGS,
+    excludeVerification: false,
+  });
+  assert.equal(auditReport.totals.excludedVerificationRows, 0);
+  assert.equal(auditReport.totals.totalPageviews, 3);
+  assert.equal(
+    auditReport.artifacts.find((item) => item.slug === "bakery-demand-forecast").sessions,
+    2,
+  );
+});

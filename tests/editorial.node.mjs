@@ -4,6 +4,7 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writ
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { publishEditorial, loadPublishedArticles } from "../scripts/editorial.mjs";
+import { renderEditorialInventory } from "../scripts/editorial-inventory.mjs";
 
 const slug = "stop-settling-for-software-that-almost-works";
 const source = readFileSync(`content/articles/${slug}/article.md`, "utf8");
@@ -57,4 +58,10 @@ test("published metadata errors fail the build before release", t => {
   assert.throws(() => publishEditorial(root, out, []), /invalid related article/);
   add({ relatedArtifacts: ["missing-demo"] });
   assert.throws(() => publishEditorial(root, out, []), /invalid related artifact/);
+});
+
+test("generated editorial inventory matches canonical article, artifact and backlog sources", () => {
+  const actual = readFileSync("docs/editorial/inventory.md", "utf8");
+  const expected = renderEditorialInventory(process.cwd());
+  assert.equal(actual, expected, "docs/editorial/inventory.md is out of sync; run npm run editorial:inventory");
 });

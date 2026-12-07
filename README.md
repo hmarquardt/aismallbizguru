@@ -296,4 +296,4 @@ credential; review diffs before committing.
 
 ## Editorial publishing
 
-Articles are built from Markdown in `content/articles/`. See the [publishing workflow](docs/editorial/README.md), [draft template](docs/editorial/template.md) and [editorial backlog](docs/editorial/backlog.md).
+Articles are built from Markdown in `content/articles/`. See the [publishing workflow](docs/editorial/README.md), [draft template](docs/editorial/template.md), [editorial backlog](docs/editorial/backlog.md), [generated editorial inventory](docs/editorial/inventory.md) (`npm run editorial:inventory`), and [editorial analytics reporting guide](docs/editorial/analytics.md).
