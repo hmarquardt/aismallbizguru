@@ -10,6 +10,8 @@
    - `contact_cta_click`: clicks on contact links (`method` is `form` or `email`,
      `placement`, and optional allowlisted `source_artifact` when clicked from an
      artifact page).
+   - `article_engaged`: once after 30 continuous visible seconds and reaching
+     halfway through the article body (no content properties).
    - `live_app_click`: clicks from a case study or portfolio card to a live app.
    - `contact_submit`: sent by contact.js only after `/api/contact` confirms
      success (`category`, plus optional session-scoped `source_artifact` if a
@@ -235,6 +237,8 @@
     var props = rawProps && typeof rawProps === "object" && !Array.isArray(rawProps) ? rawProps : {};
     var out = {};
 
+    if (name === "article_engaged" && document.querySelector("[data-editorial-body]")) return out;
+
     if (name === "contact_cta_click") {
       if (!ALLOWED_CONTACT_METHODS[props.method]) return null;
       var placement = cleanToken(props.placement);
@@ -295,7 +299,7 @@
         path: window.location.pathname,
         session: session,
         event_uid: randomToken("e_"),
-        referrer: document.referrer || undefined,
+        referrer: document.referrer ? new URL(document.referrer).origin : undefined,
         utm: utm(),
         props: props || undefined
       };
@@ -342,6 +346,34 @@
     var slug = currentArtifactSlug();
     if (slug) recordLastArtifact(slug);
     send("pageview", "pageview");
+    var body = document.querySelector("[data-editorial-body]");
+    if (body && !privacyOptOut()) observeArticle(body);
+  }
+
+  function observeArticle(body) {
+    var visibleLongEnough = false;
+    var timer;
+    function checkDepth() {
+      if (!visibleLongEnough || document.hidden) return;
+      var bounds = body.getBoundingClientRect();
+      if (bounds.top + bounds.height / 2 > window.innerHeight) return;
+      window.removeEventListener("scroll", checkDepth);
+      document.removeEventListener("visibilitychange", startTimer);
+      track("article_engaged");
+    }
+    function startTimer() {
+      window.clearTimeout(timer);
+      visibleLongEnough = false;
+      if (!document.hidden) {
+        timer = window.setTimeout(function () {
+          visibleLongEnough = true;
+          checkDepth();
+        }, 30000);
+      }
+    }
+    window.addEventListener("scroll", checkDepth, { passive: true });
+    document.addEventListener("visibilitychange", startTimer);
+    startTimer();
   }
 
   function contactPlacement(anchor) {

@@ -1,0 +1,81 @@
+.editorial {
+  padding-block: clamp(1.5rem, 4vw, 4rem);
+}
+.editorial h1, .editorial h2, .editorial-feature h2 {
+  font-family: Georgia, "Times New Roman", serif;
+  color: var(--green);
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+.editorial h1 {
+  font-size: clamp(2.35rem, 6vw, 4.9rem);
+  max-width: 21ch;
+}
+.editorial h2, .editorial-feature h2 {
+  font-size: clamp(1.65rem, 3.5vw, 2.7rem);
+}
+.editorial .crumbs {
+  display: block;
+  padding: 0 0 1rem;
+  color: var(--muted);
+  font-size: .9rem;
+}
+.crumbs a {
+  display: inline-block;
+  padding: .35rem 0;
+  min-height: 0;
+  border: 0;
+  text-decoration: underline;
+}
+.editorial-heading {
+  border-top: 3px solid var(--green);
+  padding-block: 2rem;
+}
+.editorial-deck {
+  margin-top: 1rem;
+  font-size: clamp(1.15rem, 2vw, 1.55rem);
+  max-width: 54ch;
+}
+.editorial-meta {
+  color: var(--muted);
+  font-size: .95rem;
+  margin-block: 1rem;
+}
+.editorial img, .editorial-feature img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 5px;
+}
+.article-column {
+  max-width: 46rem;
+  margin-inline: auto;
+}
+.article-copy {
+  font: 1.18rem/1.75 Georgia, "Times New Roman", serif;
+  margin-block: 2rem;
+}
+.article-copy h2 { margin-block: 2.25rem .9rem; }
+.article-copy ul { padding-inline-start: 1.4em; }
+.article-copy li + li { margin-top: .6em; }
+.article-copy a, .editorial a:hover, .editorial-feature a:hover { color: var(--green); }
+.article-copy a:hover, .editorial a:active { text-decoration-thickness: 2px; }
+.editorial-links {
+  border-top: 1px solid var(--line);
+  padding-block: 1.4rem;
+}
+.editorial-links h2 { font-size: 1.5rem; }
+.editorial-links ul { padding-inline-start: 1.3rem; }
+.editorial-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: clamp(1.25rem, 4vw, 4rem);
+  align-items: center;
+  padding-block: 2rem;
+  border-top: 1px solid var(--line);
+}
+.editorial-card h2 + p { margin-top: .75rem; }
+.editorial-feature { padding-bottom: 2rem; }
+@media (max-width: 700px) {
+  .editorial-card { grid-template-columns: 1fr; }
+}

@@ -3,6 +3,8 @@ import { dirname } from "node:path";
 import { execFileSync } from "node:child_process";
 import { getPublishedArtifactAllowlist } from "./artifacts-lib.mjs";
 
+import { publishEditorial } from "./editorial.mjs";
+
 const CORE_FILES = [
   "index.html",
   "getting-started.html",
@@ -11,6 +13,7 @@ const CORE_FILES = [
   "work/worth-looking-up.html",
   "work/fruiting-forecast.html",
   "styles.css",
+  "articles.css",
   "getting-started.css",
   "contact.css",
   "work.css",
@@ -29,7 +32,7 @@ const CORE_FILES = [
   "404.html",
 ];
 
-const { files: artifactFiles } = getPublishedArtifactAllowlist(process.cwd());
+const { artifacts, files: artifactFiles } = getPublishedArtifactAllowlist(process.cwd());
 const publishFiles = [...CORE_FILES, ...artifactFiles];
 
 await rm("dist", { recursive: true, force: true });
@@ -38,6 +41,7 @@ for (const file of publishFiles) {
   await mkdir(dirname(`dist/${file}`), { recursive: true });
   await copyFile(file, `dist/${file}`);
 }
+publishEditorial(process.cwd(), "dist", artifacts);
 await writeFile(
   "dist/version.json",
   JSON.stringify({

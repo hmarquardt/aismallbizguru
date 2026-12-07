@@ -4,11 +4,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node scripts/build.mjs",
+    "build": "node scripts/build.mjs && html-validate dist/index.html \"dist/articles/**/*.html\"",
     "artifacts:manifest": "node scripts/artifacts-lib.mjs --write-manifest",
     "render:cards": "node scripts/render-social-cards.mjs",
     "analytics:report": "node scripts/artifact-analytics-report.mjs",
-    "check": "html-validate index.html 404.html getting-started.html contact.html work.html work/worth-looking-up.html work/fruiting-forecast.html artifacts/index.html artifacts/ai-subscription-roi/index.html artifacts/model-routing-economics/index.html artifacts/plumber-service-reports/index.html artifacts/bakery-demand-forecast/index.html artifacts/retailer-inquiry-triage/index.html artifacts/landscaper-job-records/index.html artifacts/auto-repair-estimate-intake/index.html artifacts/property-maintenance-triage/index.html artifacts/ai-shopping-readiness/index.html && node scripts/check.mjs && node --test tests/routing.node.mjs tests/contact.node.mjs tests/artifacts-build.node.mjs tests/analytics-report.node.mjs tests/roi-calculator.node.mjs tests/model-routing.node.mjs tests/plumber-demo.node.mjs tests/bakery-forecast.node.mjs tests/retailer-triage.node.mjs tests/landscaper-reconciler.node.mjs tests/auto-repair-intake.node.mjs tests/property-maintenance.node.mjs tests/ai-shopping-readiness.node.mjs",
+    "check": "html-validate index.html 404.html getting-started.html contact.html work.html work/worth-looking-up.html work/fruiting-forecast.html artifacts/index.html artifacts/ai-subscription-roi/index.html artifacts/model-routing-economics/index.html artifacts/plumber-service-reports/index.html artifacts/bakery-demand-forecast/index.html artifacts/retailer-inquiry-triage/index.html artifacts/landscaper-job-records/index.html artifacts/auto-repair-estimate-intake/index.html artifacts/property-maintenance-triage/index.html artifacts/ai-shopping-readiness/index.html && node scripts/check.mjs && node --test tests/routing.node.mjs tests/contact.node.mjs tests/artifacts-build.node.mjs tests/analytics-report.node.mjs tests/roi-calculator.node.mjs tests/model-routing.node.mjs tests/plumber-demo.node.mjs tests/bakery-forecast.node.mjs tests/retailer-triage.node.mjs tests/landscaper-reconciler.node.mjs tests/auto-repair-intake.node.mjs tests/property-maintenance.node.mjs tests/ai-shopping-readiness.node.mjs tests/editorial.node.mjs",
     "test": "playwright test",
     "preview": "python3 -m http.server 8000 --directory dist",
     "deploy": "wrangler deploy --config wrangler.json --no-x-provision",
@@ -18,6 +18,7 @@
     "@axe-core/playwright": "^4.14.0",
     "@playwright/test": "^1.64.1",
     "html-validate": "^11.16.2",
+    "markdown-it": "15.0.3",
     "wrangler": "4.151.1"
   }
 }
