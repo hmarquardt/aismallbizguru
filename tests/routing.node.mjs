@@ -72,6 +72,10 @@ test("portfolio and artifact routes are served by static assets, not the Worker"
     "/artifacts/ai-shopping-readiness",
     "/artifacts/ai-shopping-readiness/social/og.png",
     "/artifacts/ai-shopping-readiness/social/x.png",
+    "/artifacts/ai-industry-intelligence-desk",
+    "/artifacts/ai-industry-intelligence-desk/builder.js",
+    "/artifacts/ai-industry-intelligence-desk/social/og.png",
+    "/artifacts/ai-industry-intelligence-desk/social/x.png",
   ]) {
     const request = new Request(`https://aismallbizguru.com${path}`);
     const found = new Response("Work", { status: 200 });

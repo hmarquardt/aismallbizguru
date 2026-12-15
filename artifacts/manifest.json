@@ -9,6 +9,32 @@
   },
   "artifacts": [
     {
+      "slug": "ai-industry-intelligence-desk",
+      "title": "Build Your Own AI Industry Intelligence Desk",
+      "shortTitle": "AI Industry Intelligence Desk",
+      "series": "Decision Tools",
+      "seriesCode": "TOOL-004",
+      "category": "AI Research & Intelligence Operations",
+      "evidenceLevel": "concept",
+      "evidenceLabel": "Concept · Prompt builder",
+      "summary": "Browser-local prompt builder that turns a plain-language business profile into a reusable, platform-independent AI research brief with source and date checks, fact-versus-speculation labels, practical business implications, and act-now / monitor / ignore triage.",
+      "canonicalPath": "/artifacts/ai-industry-intelligence-desk",
+      "canonicalUrl": "https://aismallbizguru.com/artifacts/ai-industry-intelligence-desk",
+      "publishedDate": "2026-12-15",
+      "updatedDate": "2026-12-15",
+      "assumptionsSummary": "Prompt template and example business are illustrative. The page performs no web research, calls no AI service, and stores no inputs. Output quality and source availability depend on the AI assistant and public sources a user chooses.",
+      "social": {
+        "ogImage": "https://aismallbizguru.com/artifacts/ai-industry-intelligence-desk/social/og.png",
+        "ogImageAlt": "AI Small Business Guru — Build Your Own AI Industry Intelligence Desk: interactive prompt builder for small-business industry research.",
+        "ogWidth": 1200,
+        "ogHeight": 630,
+        "xImage": "https://aismallbizguru.com/artifacts/ai-industry-intelligence-desk/social/x.png",
+        "xImageAlt": "AI Small Business Guru — AI Industry Intelligence Desk prompt builder with business profile fields, source verification, and act/monitor/ignore triage.",
+        "xWidth": 1200,
+        "xHeight": 675
+      }
+    },
+    {
       "slug": "ai-shopping-readiness",
       "title": "AI Shopping Readiness: Product Data Consistency and Discovery Preparation",
       "shortTitle": "AI Shopping Readiness",

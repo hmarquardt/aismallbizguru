@@ -109,6 +109,7 @@ test("each public page sends exactly one page view for the registered site", asy
     "/artifacts/auto-repair-estimate-intake",
     "/artifacts/property-maintenance-triage",
     "/artifacts/ai-shopping-readiness",
+    "/artifacts/ai-industry-intelligence-desk",
   ];
   for (const path of paths) {
     const response = await page.goto(`.${path}`);
@@ -266,7 +267,7 @@ test("Global Privacy Control suppresses every request and avoids sessionStorage 
   expect(storageCount).toBe(0);
 });
 
-test("catalog clicks and explicit interactions across all nine artifacts follow the allowlisted schema without leaking user input", async ({
+test("catalog clicks and explicit interactions across all ten artifacts follow the allowlisted schema without leaking user input", async ({
   page,
 }) => {
   const posts = await stubCollector(page);
@@ -429,6 +430,34 @@ test("catalog clicks and explicit interactions across all nine artifacts follow 
     artifact: "ai-shopping-readiness",
     action: "validation_run",
     mode: "auditor",
+  });
+
+  // 10. ai-industry-intelligence-desk: editing fields sends 0 events; loading example sends example_generate
+  await page.goto("./artifacts/ai-industry-intelligence-desk");
+  await page.locator("#business-description").fill(`Harbor Physio ${canary}`);
+  await page.waitForTimeout(150);
+  expect(
+    named(posts, "artifact_interaction").filter(
+      (p) => p.props.artifact === "ai-industry-intelligence-desk",
+    ),
+  ).toHaveLength(0);
+  await page.locator("#load-example-btn").click();
+  await expect
+    .poll(
+      () =>
+        named(posts, "artifact_interaction").filter(
+          (p) => p.props.artifact === "ai-industry-intelligence-desk",
+        ).length,
+    )
+    .toBe(1);
+  expect(
+    named(posts, "artifact_interaction").filter(
+      (p) => p.props.artifact === "ai-industry-intelligence-desk",
+    )[0].props,
+  ).toEqual({
+    artifact: "ai-industry-intelligence-desk",
+    action: "example_generate",
+    mode: "prompt-builder",
   });
 
   // Unallowlisted custom events are rejected silently at the shared entrypoint

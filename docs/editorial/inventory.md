@@ -29,6 +29,7 @@ Concise, generated snapshot of published articles, related Artifact Library demo
 
 | Slug | Title | Category | Evidence | Canonical URL |
 | --- | --- | --- | --- | --- |
+| `ai-industry-intelligence-desk` | AI Industry Intelligence Desk | AI Research & Intelligence Operations | Concept · Prompt builder | https://aismallbizguru.com/artifacts/ai-industry-intelligence-desk |
 | `ai-shopping-readiness` | AI Shopping Readiness | Commerce & Discovery Readiness | Synthetic test · Data audit | https://aismallbizguru.com/artifacts/ai-shopping-readiness |
 | `ai-subscription-roi` | AI Subscription ROI | Economics & Planning | Concept · Illustrative model | https://aismallbizguru.com/artifacts/ai-subscription-roi |
 | `auto-repair-estimate-intake` | The Auto Repair Shop (OBOPOA-005) | Automotive Service & Estimating | Synthetic test · Estimate intake | https://aismallbizguru.com/artifacts/auto-repair-estimate-intake |

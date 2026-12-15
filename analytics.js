@@ -42,6 +42,7 @@
   var TOKEN_RE = /^[a-zA-Z][a-zA-Z0-9_.-]{0,39}$/;
 
   var PUBLISHED_ARTIFACTS = {
+    "ai-industry-intelligence-desk": true,
     "ai-shopping-readiness": true,
     "ai-subscription-roi": true,
     "auto-repair-estimate-intake": true,
@@ -70,7 +71,8 @@
     workflow: true,
     economics: true,
     auditor: true,
-    effort: true
+    effort: true,
+    "prompt-builder": true
   };
 
   var ALLOWED_CATALOG_PLACEMENTS = {
@@ -129,7 +131,8 @@
     "copy-intake-btn": "workflow",
     "copy-dispatch-btn": "workflow",
     "copy-jsonld-btn": "auditor",
-    "copy-csv-btn": "auditor"
+    "copy-csv-btn": "auditor",
+    "copy-prompt-btn": "prompt-builder"
   };
 
   var pageviewSent = false;
@@ -377,6 +380,9 @@
     if (COPY_BUTTONS[id]) return { action: "copy_result", mode: COPY_BUTTONS[id] };
     if (id === "apply-canonical-sync-btn") return { action: "validation_run", mode: "auditor" };
     if (id === "advance-wo-btn") return { action: "demo_run", mode: "workflow" };
+    if (button.hasAttribute("data-desk-example")) {
+      return { action: "example_generate", mode: "prompt-builder" };
+    }
 
     if (button.getAttribute("data-action") === "use-recommended") {
       return { action: "calculator_run", mode: "simulator" };

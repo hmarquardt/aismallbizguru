@@ -115,6 +115,15 @@ const artifactPages = [
     ogImage: "/artifacts/ai-shopping-readiness/social/og.png",
     xImage: "/artifacts/ai-shopping-readiness/social/x.png",
   },
+  {
+    slug: "ai-industry-intelligence-desk",
+    path: "/artifacts/ai-industry-intelligence-desk",
+    heading: "Build Your Own AI Industry",
+    canonical:
+      "https://aismallbizguru.com/artifacts/ai-industry-intelligence-desk",
+    ogImage: "/artifacts/ai-industry-intelligence-desk/social/og.png",
+    xImage: "/artifacts/ai-industry-intelligence-desk/social/x.png",
+  },
 ];
 
 for (const width of [320, 390, 768, 1440]) {
@@ -1267,7 +1276,98 @@ test("AI Shopping Readiness compares all four layers, repairs discrepancies safe
   expect(interactionRequests).toEqual([]);
 });
 
-test("all nine artifact pages remain readable with JavaScript disabled", async ({
+test("AI industry intelligence desk builds a copyable prompt, validates required fields, restores the example, and sends zero input telemetry", async ({
+  page,
+}) => {
+  const allRequests = [];
+  const interactionRequests = [];
+  let trackingInteractions = false;
+  page.on("request", (req) => {
+    const url = req.url();
+    allRequests.push(url);
+    if (
+      trackingInteractions &&
+      !url.includes("/cdn-cgi/rum") &&
+      !url.startsWith("https://analytics.aismallbizguru.com/collect") &&
+      !url.startsWith("https://static.cloudflareinsights.com/beacon.min.js")
+    ) {
+      interactionRequests.push(url);
+    }
+  });
+
+  await page.goto("./artifacts/ai-industry-intelligence-desk");
+  const pageOrigin = new URL(page.url()).origin;
+  await page.waitForLoadState("load");
+  trackingInteractions = true;
+
+  const output = page.locator("#prompt-output");
+  const copyButton = page.locator("#copy-prompt-btn");
+  await expect(output).toHaveValue(/Copper Kettle Bakery/);
+  await expect(output).toHaveValue(/VERIFIED FACT/);
+  await expect(output).toHaveValue(/ACT NOW/);
+  await expect(copyButton).toBeVisible();
+  await expect(copyButton).toBeEnabled();
+  await expect(page.locator('[data-desk="prompt-meta"]')).toContainText(/words/);
+
+  await page
+    .locator("#business-description")
+    .fill(
+      "Harbor Physio is a two-therapist physical therapy clinic serving runners and older adults in a small coastal town.",
+    );
+  await expect(output).toHaveValue(/Harbor Physio/);
+  await expect(output).not.toHaveValue(/Copper Kettle Bakery/);
+
+  await page.locator("#frequency").selectOption("daily");
+  await expect(output).toHaveValue(/last 24 hours/);
+  await expect(output).toHaveValue(/next 7 days/);
+  await page.locator("#format").selectOption("triage-table");
+  await expect(output).toHaveValue(/Triage table first/);
+  await expect(output).toHaveValue(/sorted ACT NOW, then MONITOR, then IGNORE/);
+
+  await page.locator("#priority-regulation").uncheck();
+  await page.locator("#priority-technology").check();
+  await expect(output).toHaveValue(/AI & technology changes/);
+  await expect(output).not.toHaveValue(/Research priorities \(highest first\): Regulation & policy/);
+
+  await page.locator("#priority-notes").fill("Watch Saturday traffic.");
+  await expect(output).toHaveValue(/Extra priority notes: Watch Saturday traffic\./);
+
+  // Clearing required fields surfaces inline validation and disables copying
+  await page.locator("#clear-builder-btn").click();
+  await expect(page.locator("#business-description")).toHaveValue("");
+  await expect(page.locator("#error-business-description")).toBeVisible();
+  await expect(page.locator("#business-description")).toHaveAttribute(
+    "aria-invalid",
+    "true",
+  );
+  await expect(output).toHaveValue("");
+  await expect(copyButton).toBeDisabled();
+  await expect(page.locator('[data-desk="copy-status"]')).toContainText(
+    /Fields cleared/,
+  );
+
+  // Restoring the preconfigured example re-enables the prompt and copy action
+  await page.locator("#load-example-btn").click();
+  await expect(output).toHaveValue(/Copper Kettle Bakery/);
+  await expect(output).toHaveValue(/the last 7 days/);
+  await expect(copyButton).toBeEnabled();
+  await expect(page.locator("[data-desk=\"copy-status\"]")).toContainText(
+    /Preconfigured example loaded/,
+  );
+
+  // The explicit refresh button submits without navigating away
+  await page.locator("#update-prompt-btn").click();
+  await expect(page).toHaveURL(/\/artifacts\/ai-industry-intelligence-desk$/);
+  await expect(output).toHaveValue(/Executive brief/);
+
+  const unexpectedRequests = allRequests.filter(
+    (url) => !isPermittedPageRequest(url, pageOrigin),
+  );
+  expect(unexpectedRequests).toEqual([]);
+  expect(interactionRequests).toEqual([]);
+});
+
+test("all ten artifact pages remain readable with JavaScript disabled", async ({
   browser,
 }) => {
   const baseUrl = (process.env.SITE_URL || "http://127.0.0.1:8176").replace(
@@ -1375,6 +1475,19 @@ test("all nine artifact pages remain readable with JavaScript disabled", async (
   await expect(page.locator("#platform-sources")).toBeVisible();
   await expect(page.locator("#implementation-guide")).toBeVisible();
 
+  const deskRes = await page.goto(
+    `${baseUrl}/artifacts/ai-industry-intelligence-desk`,
+  );
+  expect(deskRes.status()).toBe(200);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(
+    "Build Your Own AI Industry",
+  );
+  await expect(page.locator("#prompt-output")).toHaveValue(/ACT NOW/);
+  await expect(page.locator("#how-to-run")).toBeVisible();
+  await expect(page.locator("#verification")).toBeVisible();
+  await expect(page.locator("#scaling")).toBeVisible();
+  await expect(page.locator("#attribution")).toBeVisible();
+
   await context.close();
 });
 
@@ -1423,11 +1536,12 @@ test("crawler-style HTTP GET receives initial-HTML social metadata, valid PNG ca
     expect(xDims).toEqual({ width: 1200, height: 675 });
   }
 
-  // Manifest is public and lists all nine published artifacts
+  // Manifest is public and lists all ten published artifacts
   const manifestRes = await request.get("./artifacts/manifest.json");
   expect(manifestRes.status()).toBe(200);
   const manifest = await manifestRes.json();
   expect(manifest.artifacts.map((a) => a.slug)).toEqual([
+    "ai-industry-intelligence-desk",
     "ai-shopping-readiness",
     "ai-subscription-roi",
     "auto-repair-estimate-intake",
@@ -1443,6 +1557,8 @@ test("crawler-style HTTP GET receives initial-HTML social metadata, valid PNG ca
   for (const privatePath of [
     "/artifacts/ai-shopping-readiness/artifact.json",
     "/artifacts/ai-shopping-readiness/methodology.md",
+    "/artifacts/ai-industry-intelligence-desk/artifact.json",
+    "/artifacts/ai-industry-intelligence-desk/methodology.md",
     "/artifacts/ai-subscription-roi/artifact.json",
     "/artifacts/ai-subscription-roi/methodology.md",
     "/artifacts/auto-repair-estimate-intake/artifact.json",
