@@ -35,6 +35,14 @@ const pmPage = readFileSync("artifacts/property-maintenance-triage/index.html", 
 const pmJs = readFileSync("artifacts/property-maintenance-triage/triage.js", "utf8");
 const srPage = readFileSync("artifacts/ai-shopping-readiness/index.html", "utf8");
 const srJs = readFileSync("artifacts/ai-shopping-readiness/auditor.js", "utf8");
+const deskPage = readFileSync(
+  "artifacts/ai-industry-intelligence-desk/index.html",
+  "utf8",
+);
+const deskJs = readFileSync(
+  "artifacts/ai-industry-intelligence-desk/builder.js",
+  "utf8",
+);
 const worker = readFileSync("site-worker.mjs", "utf8");
 const build = readFileSync("scripts/build.mjs", "utf8");
 const analyticsJs = readFileSync("analytics.js", "utf8");
@@ -435,6 +443,37 @@ assert(srPage.includes("not an AI ranker"), "AI Shopping Readiness artifact must
 assert(
   !/\bfetch\s*\(|XMLHttpRequest|sendBeacon|document\.cookie|localStorage|sessionStorage|navigator\.credentials|innerHTML|mailto:/.test(srJs),
   "AI Shopping Readiness auditor must not perform network requests, store user data, use innerHTML, or trigger mailto",
+);
+assert(
+  loadedArtifacts.some((item) => item.slug === "ai-industry-intelligence-desk" && item.status === "published"),
+  "Expected ai-industry-intelligence-desk to be published in artifacts/",
+);
+assert(
+  deskPage.includes("Evidence: Concept"),
+  "Intelligence desk artifact must visibly display its concept evidence state",
+);
+assert(
+  deskPage.includes("not a live AI researcher"),
+  "Intelligence desk artifact must explicitly distinguish the prompt builder from a live AI researcher",
+);
+assert(
+  deskPage.includes("https://elasticbanana.com/the-peel/who-gets-to-build-the-future/"),
+  "Intelligence desk artifact must link to the original Peel article",
+);
+assert(
+  deskPage.includes("https://theopenfrontier.org/ledger/national-security-presidential-memorandum-nspm-19/"),
+  "Intelligence desk artifact must link to the Open Frontier example",
+);
+assert(
+  deskJs.includes("VERIFIED FACT") &&
+    deskJs.includes("ACT NOW") &&
+    deskJs.includes("MONITOR") &&
+    deskJs.includes("IGNORE"),
+  "Intelligence desk prompt must require fact-versus-speculation labels and act/monitor/ignore triage",
+);
+assert(
+  !/\bfetch\s*\(|XMLHttpRequest|sendBeacon|document\.cookie|localStorage|sessionStorage|navigator\.credentials|innerHTML|mailto:/.test(deskJs),
+  "Intelligence desk prompt builder must not perform network requests, store user data, use innerHTML, or trigger mailto",
 );
 
 // The portfolio publishes two live products with self-hosted assets.

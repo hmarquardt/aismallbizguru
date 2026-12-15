@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "slug": "ai-industry-intelligence-desk",
+  "title": "Build Your Own AI Industry Intelligence Desk",
+  "shortTitle": "AI Industry Intelligence Desk",
+  "series": "Decision Tools",
+  "seriesCode": "TOOL-004",
+  "status": "published",
+  "evidenceLevel": "concept",
+  "evidenceLabel": "Concept · Prompt builder",
+  "category": "AI Research & Intelligence Operations",
+  "summary": "Browser-local prompt builder that turns a plain-language business profile into a reusable, platform-independent AI research brief with source and date checks, fact-versus-speculation labels, practical business implications, and act-now / monitor / ignore triage.",
+  "canonicalPath": "/artifacts/ai-industry-intelligence-desk",
+  "publishedDate": "2026-12-15",
+  "updatedDate": "2026-12-15",
+  "assumptionsSummary": "Prompt template and example business are illustrative. The page performs no web research, calls no AI service, and stores no inputs. Output quality and source availability depend on the AI assistant and public sources a user chooses.",
+  "ctaLabel": "Set up a recurring research desk",
+  "social": {
+    "ogTitle": "Build Your Own AI Industry Intelligence Desk | AI Small Business Guru",
+    "ogDescription": "Free browser-local prompt builder: configure your business, market, competitors, topics, frequency, and format, then copy a reusable AI research prompt with source checks and act/monitor/ignore triage.",
+    "xTitle": "Build your own AI industry intelligence desk",
+    "xDescription": "Interactive prompt builder for small-business owners: generate a copyable AI research brief with source verification, fact-vs-speculation labels, business implications, and act/monitor/ignore triage.",
+    "cardEyebrow": "Artifact Library · Decision Tool · TOOL-004",
+    "cardHeadline": "Build Your Own AI Intelligence Desk",
+    "cardSubheadline": "Configure your business and market, then copy a platform-independent AI research prompt with source checks and triage.",
+    "cardMetrics": [
+      { "label": "Evidence state", "value": "Concept · Prompt builder" },
+      { "label": "Runs", "value": "100% in browser · no login" },
+      { "label": "Produces", "value": "Copyable research prompt" }
+    ],
+    "ogImage": "/artifacts/ai-industry-intelligence-desk/social/og.png",
+    "ogImageAlt": "AI Small Business Guru — Build Your Own AI Industry Intelligence Desk: interactive prompt builder for small-business industry research.",
+    "ogWidth": 1200,
+    "ogHeight": 630,
+    "xImage": "/artifacts/ai-industry-intelligence-desk/social/x.png",
+    "xImageAlt": "AI Small Business Guru — AI Industry Intelligence Desk prompt builder with business profile fields, source verification, and act/monitor/ignore triage.",
+    "xWidth": 1200,
+    "xHeight": 675
+  },
+  "publishFiles": [
+    "index.html",
+    "builder.js",
+    "social/og.png",
+    "social/x.png"
+  ]
+}

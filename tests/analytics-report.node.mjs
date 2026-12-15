@@ -9,8 +9,9 @@ import {
 
 const SLUGS = loadPublishedSlugs(process.cwd());
 
-test("published slug list matches all nine artifacts", () => {
-  assert.equal(SLUGS.length, 9);
+test("published slug list matches all ten artifacts", () => {
+  assert.equal(SLUGS.length, 10);
+  assert(SLUGS.includes("ai-industry-intelligence-desk"));
   assert(SLUGS.includes("ai-shopping-readiness"));
   assert(SLUGS.includes("property-maintenance-triage"));
   assert(SLUGS.includes("ai-subscription-roi"));
