@@ -112,6 +112,40 @@ Do not change these Workers, routes, DNS entries, D1 databases, R2 storage, auth
 or analytics as part of homepage deployment. Baseline health endpoints on all
 three hosts returned 200 with their expected service identities.
 
+## Security headers
+
+`site-worker.mjs` attaches one strict header set to every response it returns:
+HTML, static assets, JSON, 404s and canonical redirects. The policy is derived
+from what the site actually loads, so any new external origin (script, frame or
+fetch target) must be justified by a real requirement and added in the same
+change as the policy and its tests.
+
+- `Content-Security-Policy`: `default-src 'none'` plus same-origin scripts,
+  styles and images (`data:` is allowed for inline SVG), with `connect-src`
+  limited to the first-party CFLab collector (`https://analytics.aismallbizguru.com`)
+  and Turnstile (`https://challenges.cloudflare.com`), `frame-src` limited to
+  Turnstile, `form-action 'self'`, `frame-ancestors 'none'`, `object-src 'none'`
+  and `base-uri 'none'`. No published page uses an inline `<style>` or an
+  executable inline `<script>`, so the policy needs no `'unsafe-inline'` or
+  `'unsafe-eval'`.
+- `Strict-Transport-Security: max-age=31536000; includeSubDomains`. Every
+  subdomain of this zone already answers over HTTPS only (`www` redirects,
+  `cflab`/`analytics`/`lab` are HTTPS Workers). Preload is deliberately not
+  requested.
+- `X-Content-Type-Options: nosniff` and `X-Frame-Options: DENY`.
+- `Referrer-Policy: strict-origin-when-cross-origin` for documents, so
+  same-origin navigation stays attributable; `POST /api/contact` responses keep
+  the stricter `no-referrer`.
+- `Permissions-Policy` denies camera, microphone, geolocation, display capture,
+  sensors, MIDI, payment, USB and XR, and keeps `clipboard-write=(self)` for the
+  artifact copy buttons.
+
+`tests/security-headers.node.mjs` asserts the header set on pages, 404s,
+redirects and API responses. `tests/security-headers.spec.js` re-checks it in a
+browser and proves prompt generation, clipboard copying, JSON-LD metadata and
+analytics still work under the policy.
+
+
 ## Updating content
 
 Edit the source files, run checks and browser tests, commit and push to `main`.

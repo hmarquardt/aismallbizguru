@@ -87,7 +87,10 @@ test("portfolio and artifact routes are served by static assets, not the Worker"
         },
       },
     });
-    assert.equal(response, found);
+    // Headers are injected on a copy, so identity is no longer preserved; the
+    // status and body of the asset response still pass through unchanged.
+    assert.equal(response.status, found.status);
+    assert.equal(await response.text(), "Work");
   }
 });
 
@@ -104,13 +107,15 @@ test("apex and workers.dev serve the guide directly and preserve real 404s", asy
           },
         },
       });
-      assert.equal(response, found);
+      assert.equal(response.status, found.status);
+      assert.equal(await response.text(), "Getting started");
     }
     const request = new Request(`https://${host}/not-a-real-page`);
     const notFound = new Response("Page not found", { status: 404 });
     const response = await worker.fetch(request, {
       ASSETS: { fetch(received) { assert.equal(received, request); return notFound; } },
     });
-    assert.equal(response, notFound);
+    assert.equal(response.status, notFound.status);
+    assert.equal(await response.text(), "Page not found");
   }
 });
