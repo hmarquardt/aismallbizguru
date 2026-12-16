@@ -26,6 +26,61 @@ const ALLOWED_ORIGINS = new Set([
   "http://localhost:8176",
 ]);
 
+// Security headers are derived from what this site actually loads rather than a
+// generic template: same-origin HTML, CSS, JS and PNG only; no inline <style> or
+// executable inline <script> in any published page; Turnstile on the contact
+// page (script plus widget iframe from challenges.cloudflare.com); the
+// first-party CFLab collector at analytics.aismallbizguru.com/collect; the
+// intentionally enabled Cloudflare Web Analytics beacon (module script from
+// static.cloudflareinsights.com, reporting to the same-origin /cdn-cgi/rum and
+// to https://cloudflareinsights.com/cdn-cgi/rum as the documented fallback); and
+// clipboard writes from the artifact copy buttons.
+const CONTENT_SECURITY_POLICY = [
+  "default-src 'none'",
+  "script-src 'self' https://challenges.cloudflare.com https://static.cloudflareinsights.com",
+  "style-src 'self'",
+  "img-src 'self' data:",
+  "connect-src 'self' https://analytics.aismallbizguru.com https://challenges.cloudflare.com https://cloudflareinsights.com",
+  "frame-src https://challenges.cloudflare.com",
+  "form-action 'self'",
+  "base-uri 'none'",
+  "frame-ancestors 'none'",
+  "object-src 'none'",
+  "manifest-src 'self'",
+].join("; ");
+
+const SECURITY_HEADERS = {
+  "content-security-policy": CONTENT_SECURITY_POLICY,
+  // Host-scoped on purpose: HSTS is browser-cached for a year, and extending it
+  // to every subdomain requires a complete zone inventory that this repository
+  // cannot verify. www, cflab, analytics and lab all answer over HTTPS today;
+  // add includeSubDomains once DNS has been audited. No preload either way.
+  "strict-transport-security": "max-age=31536000",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "DENY",
+  "permissions-policy":
+    "accelerometer=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), usb=(), xr-spatial-tracking=(), clipboard-write=(self)",
+};
+
+// Document responses advertise a referrer policy that keeps same-origin
+// attribution for analytics; API responses keep their stricter no-referrer.
+const DOCUMENT_REFERRER_POLICY = "strict-origin-when-cross-origin";
+
+function withSecurityHeaders(response) {
+  const headers = new Headers(response.headers);
+  for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
+    headers.set(name, value);
+  }
+  if (!headers.has("referrer-policy")) {
+    headers.set("referrer-policy", DOCUMENT_REFERRER_POLICY);
+  }
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
 function jsonResponse(body, status = 200, extraHeaders = {}) {
   return new Response(JSON.stringify(body), {
     status,
@@ -296,10 +351,11 @@ export default {
         url.port = "";
       }
       if (hasGuideTrailingSlash) url.pathname = "/getting-started";
-      return Response.redirect(url.toString(), 308);
+      return withSecurityHeaders(Response.redirect(url.toString(), 308));
     }
-    if (url.pathname === CONTACT_PATH) return handleContact(request, env);
-    return env.ASSETS.fetch(request);
+    if (url.pathname === CONTACT_PATH)
+      return withSecurityHeaders(await handleContact(request, env));
+    return withSecurityHeaders(await env.ASSETS.fetch(request));
   },
 };
 
