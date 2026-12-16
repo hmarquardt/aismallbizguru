@@ -22,7 +22,7 @@ const ASSET_ENV = {
 };
 
 const REQUIRED_HEADERS = {
-  "strict-transport-security": "max-age=31536000; includeSubDomains",
+  "strict-transport-security": "max-age=31536000",
   "x-content-type-options": "nosniff",
   "x-frame-options": "DENY",
 };

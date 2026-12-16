@@ -48,10 +48,11 @@ const CONTENT_SECURITY_POLICY = [
 
 const SECURITY_HEADERS = {
   "content-security-policy": CONTENT_SECURITY_POLICY,
-  // Every subdomain of this zone already answers over HTTPS only (www
-  // redirects, cflab/analytics/lab are HTTPS Workers), so includeSubDomains is
-  // safe. Preload is deliberately not requested.
-  "strict-transport-security": "max-age=31536000; includeSubDomains",
+  // Host-scoped on purpose: HSTS is browser-cached for a year, and extending it
+  // to every subdomain requires a complete zone inventory that this repository
+  // cannot verify. www, cflab, analytics and lab all answer over HTTPS today;
+  // add includeSubDomains once DNS has been audited. No preload either way.
+  "strict-transport-security": "max-age=31536000",
   "x-content-type-options": "nosniff",
   "x-frame-options": "DENY",
   "permissions-policy":

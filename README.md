@@ -128,10 +128,11 @@ change as the policy and its tests.
   and `base-uri 'none'`. No published page uses an inline `<style>` or an
   executable inline `<script>`, so the policy needs no `'unsafe-inline'` or
   `'unsafe-eval'`.
-- `Strict-Transport-Security: max-age=31536000; includeSubDomains`. Every
-  subdomain of this zone already answers over HTTPS only (`www` redirects,
-  `cflab`/`analytics`/`lab` are HTTPS Workers). Preload is deliberately not
-  requested.
+- `Strict-Transport-Security: max-age=31536000`, scoped to this host. Preload is
+  deliberately not requested, and `includeSubDomains` waits for a complete DNS
+  inventory: `www`, `cflab`, `analytics` and `lab` answer over HTTPS today, but
+  HSTS is browser-cached for a year, so the subdomain extension should not be
+  asserted from a partial list.
 - `X-Content-Type-Options: nosniff` and `X-Frame-Options: DENY`.
 - `Referrer-Policy: strict-origin-when-cross-origin` for documents, so
   same-origin navigation stays attributable; `POST /api/contact` responses keep
