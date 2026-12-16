@@ -36,19 +36,26 @@ function assertStrictCsp(csp) {
   assert.ok(directives.includes("base-uri 'none'"));
   assert.ok(directives.includes("form-action 'self'"));
   assert.ok(directives.includes("style-src 'self'"));
-  assert.ok(directives.includes("script-src 'self' https://challenges.cloudflare.com"));
   assert.ok(
     directives.includes(
-      "connect-src 'self' https://analytics.aismallbizguru.com https://challenges.cloudflare.com",
+      "script-src 'self' https://challenges.cloudflare.com https://static.cloudflareinsights.com",
     ),
-    "the CFLab collector and Turnstile must be the only connect targets",
+    "Turnstile and the intentional Cloudflare Web Analytics beacon are the only script hosts",
+  );
+  assert.ok(
+    directives.includes(
+      "connect-src 'self' https://analytics.aismallbizguru.com https://challenges.cloudflare.com https://cloudflareinsights.com",
+    ),
+    "CFLab, Turnstile and Cloudflare Web Analytics are the only connect targets",
   );
   // Strictness guarantees from WPS-20.
   assert.doesNotMatch(csp, /unsafe-inline|unsafe-eval/);
   assert.doesNotMatch(csp, /\bhttp:/);
   assert.doesNotMatch(csp, /(^|[ ;])\*([ ;]|$)/);
-  // No third-party analytics or unexpected script hosts.
-  assert.doesNotMatch(csp, /cloudflareinsights|googletagmanager|google-analytics/i);
+  // Both collectors in use are explicitly permitted; nothing else is.
+  assert.match(csp, /https:\/\/static\.cloudflareinsights\.com/);
+  assert.match(csp, /connect-src[^;]*https:\/\/cloudflareinsights\.com/);
+  assert.doesNotMatch(csp, /googletagmanager|google-analytics|doubleclick|facebook\.net/i);
 }
 
 function assertDocumentHeaders(response, expectedReferrer) {

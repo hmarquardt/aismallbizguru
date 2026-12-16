@@ -121,13 +121,21 @@ fetch target) must be justified by a real requirement and added in the same
 change as the policy and its tests.
 
 - `Content-Security-Policy`: `default-src 'none'` plus same-origin scripts,
-  styles and images (`data:` is allowed for inline SVG), with `connect-src`
-  limited to the first-party CFLab collector (`https://analytics.aismallbizguru.com`)
-  and Turnstile (`https://challenges.cloudflare.com`), `frame-src` limited to
-  Turnstile, `form-action 'self'`, `frame-ancestors 'none'`, `object-src 'none'`
-  and `base-uri 'none'`. No published page uses an inline `<style>` or an
-  executable inline `<script>`, so the policy needs no `'unsafe-inline'` or
-  `'unsafe-eval'`.
+  styles and images (`data:` is allowed for inline SVG), with `script-src`
+  limited to same-origin, Turnstile (`https://challenges.cloudflare.com`) and
+  the intentionally enabled Cloudflare Web Analytics module
+  (`https://static.cloudflareinsights.com`). `connect-src` allows the
+  first-party CFLab collector (`https://analytics.aismallbizguru.com`),
+  Turnstile and the beacon's documented reporting host
+  (`https://cloudflareinsights.com`). `frame-src` is limited to Turnstile, plus
+  `form-action 'self'`, `frame-ancestors 'none'`, `object-src 'none'` and
+  `base-uri 'none'`. No published page uses an inline `<style>` or an executable
+  inline `<script>`, so the policy needs no `'unsafe-inline'` or `'unsafe-eval'`.
+- Both collectors are intentional: CFLab is the primary first-party product
+  analytics, and Cloudflare Web Analytics is the supplementary zone-level
+  performance beacon described under [Analytics](#analytics). The policy must
+  keep both working; removing either is a configuration decision, not a header
+  change.
 - `Strict-Transport-Security: max-age=31536000`, scoped to this host. Preload is
   deliberately not requested, and `includeSubDomains` waits for a complete DNS
   inventory: `www`, `cflab`, `analytics` and `lab` answer over HTTPS today, but

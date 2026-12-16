@@ -30,14 +30,17 @@ const ALLOWED_ORIGINS = new Set([
 // generic template: same-origin HTML, CSS, JS and PNG only; no inline <style> or
 // executable inline <script> in any published page; Turnstile on the contact
 // page (script plus widget iframe from challenges.cloudflare.com); the
-// first-party CFLab collector at analytics.aismallbizguru.com/collect; and
+// first-party CFLab collector at analytics.aismallbizguru.com/collect; the
+// intentionally enabled Cloudflare Web Analytics beacon (module script from
+// static.cloudflareinsights.com, reporting to the same-origin /cdn-cgi/rum and
+// to https://cloudflareinsights.com/cdn-cgi/rum as the documented fallback); and
 // clipboard writes from the artifact copy buttons.
 const CONTENT_SECURITY_POLICY = [
   "default-src 'none'",
-  "script-src 'self' https://challenges.cloudflare.com",
+  "script-src 'self' https://challenges.cloudflare.com https://static.cloudflareinsights.com",
   "style-src 'self'",
   "img-src 'self' data:",
-  "connect-src 'self' https://analytics.aismallbizguru.com https://challenges.cloudflare.com",
+  "connect-src 'self' https://analytics.aismallbizguru.com https://challenges.cloudflare.com https://cloudflareinsights.com",
   "frame-src https://challenges.cloudflare.com",
   "form-action 'self'",
   "base-uri 'none'",

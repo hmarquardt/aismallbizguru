@@ -27,6 +27,9 @@ test("served pages carry the strict security header set", async ({ request }) =>
     expect(csp, `CSP on ${path}`).toContain("default-src 'none'");
     expect(csp).toContain("frame-ancestors 'none'");
     expect(csp).toContain("connect-src 'self' https://analytics.aismallbizguru.com");
+    expect(csp).toContain("https://cloudflareinsights.com");
+    expect(csp).toContain("https://static.cloudflareinsights.com");
+    expect(csp).toContain("https://challenges.cloudflare.com");
     expect(csp).not.toContain("unsafe-inline");
     expect(csp).not.toContain("unsafe-eval");
     expect(headers["permissions-policy"]).toContain("clipboard-write=(self)");
