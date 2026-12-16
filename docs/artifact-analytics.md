@@ -1,6 +1,6 @@
 # Artifact Analytics Readiness & Reporting Guide
 
-AI Small Business Guru uses the self-hosted [`analytics.js`](../analytics.js) client posting to the existing CFLab Analytics collector (`https://analytics.aismallbizguru.com/collect`, Site `as_4YsDnNOcpAQq4l1ARNY2pl`). No third-party tracking scripts, cookies, persistent visitor identifiers, or new D1 tables are used.
+AI Small Business Guru uses the self-hosted [`analytics.js`](../analytics.js) client posting to the existing CFLab Analytics collector (`https://analytics.aismallbizguru.com/collect`, Site `as_4YsDnNOcpAQq4l1ARNY2pl`). This repository authors or loads no third-party tracking scripts, sets no cookies or persistent visitor identifiers, and creates no new D1 tables. The Cloudflare zone separately injects its own Web Analytics beacon at the edge; see [Edge-injected Cloudflare Web Analytics RUM](#edge-injected-cloudflare-web-analytics-rum).
 
 ## Event Taxonomy (Strictly Allowlisted)
 
@@ -21,6 +21,14 @@ Every custom event is validated at a single centralized entrypoint in `analytics
 - **DNT & GPC honored everywhere:** When `navigator.doNotTrack === "1"` or `navigator.globalPrivacyControl === true`, every network request and `sessionStorage` read/write is suppressed.
 - **Session-scoped attribution only:** Both `aismallbizguru.analytics.session` and `aismallbizguru.analytics.last_artifact` live in `sessionStorage` only and expire after 30 minutes of inactivity. Attribution is **last-touch within the current browser tab/session** and does not survive tab closure or cross-device visits.
 - **Raw retention:** CFLab retains raw `analytics_events` rows for **90 days** (`raw_retention_days = 90`).
+
+## Edge-injected Cloudflare Web Analytics RUM
+
+The `aismallbizguru.com` zone injects Cloudflare Web Analytics into HTML responses: `https://static.cloudflareinsights.com/beacon.min.js` loads and posts to `/cdn-cgi/rum`. It is added at the edge and is not authored, referenced, or configurable from this repository; it was observed on `/artifacts/ai-industry-intelligence-desk` on 2026-12-16.
+
+- **Boundary:** the beacon receives no artifact input, prompt text, contact-form content, or UTM parameters from this site's code, and it sets no cookies. It reports page URL, navigation timing, and browser/device metadata to Cloudflare. The reports described in this guide cover CFLab-collected events only.
+- **Documentation consequence:** "no third-party tracking scripts" describes the source code, not the delivered page. A privacy statement or analytics inventory that lists CFLab as the only collector is incomplete while the beacon is enabled.
+- **Owner decision (production configuration — unchanged and not authorized by this guide):** either disable Cloudflare Web Analytics for the `aismallbizguru.com` zone so CFLab remains the sole collector, or keep it and declare the second collector here and in the canonical publishing registry (`aisbg-artifacts.analytics.provider` currently declares `cflab` only). Disabling aligns the delivered page with the registry; keeping it requires updating both this guide and the registry entry.
 
 ## Running the Reproducible Read-Only Report
 
