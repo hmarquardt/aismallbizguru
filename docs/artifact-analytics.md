@@ -1,6 +1,6 @@
 # Artifact Analytics Readiness & Reporting Guide
 
-AI Small Business Guru uses the self-hosted [`analytics.js`](../analytics.js) client posting to the existing CFLab Analytics collector (`https://analytics.aismallbizguru.com/collect`, Site `as_4YsDnNOcpAQq4l1ARNY2pl`). No third-party tracking scripts, cookies, persistent visitor identifiers, or new D1 tables are used.
+AI Small Business Guru uses the self-hosted [`analytics.js`](../analytics.js) client posting to the existing CFLab Analytics collector (`https://analytics.aismallbizguru.com/collect`, Site `as_4YsDnNOcpAQq4l1ARNY2pl`). This repository authors or loads no third-party tracking scripts, sets no cookies or persistent visitor identifiers, and creates no new D1 tables. The Cloudflare zone also injects its own Web Analytics beacon, which is intentionally enabled as a supplementary collector; see [Cloudflare Web Analytics](#cloudflare-web-analytics-supplementary-intentional).
 
 ## Event Taxonomy (Strictly Allowlisted)
 
@@ -21,6 +21,21 @@ Every custom event is validated at a single centralized entrypoint in `analytics
 - **DNT & GPC honored everywhere:** When `navigator.doNotTrack === "1"` or `navigator.globalPrivacyControl === true`, every network request and `sessionStorage` read/write is suppressed.
 - **Session-scoped attribution only:** Both `aismallbizguru.analytics.session` and `aismallbizguru.analytics.last_artifact` live in `sessionStorage` only and expire after 30 minutes of inactivity. Attribution is **last-touch within the current browser tab/session** and does not survive tab closure or cross-device visits.
 - **Raw retention:** CFLab retains raw `analytics_events` rows for **90 days** (`raw_retention_days = 90`).
+
+## Cloudflare Web Analytics (supplementary, intentional)
+
+The `aismallbizguru.com` zone injects Cloudflare Web Analytics into HTML responses: `https://static.cloudflareinsights.com/beacon.min.js` loads as a module and reports to the same-origin `/cdn-cgi/rum` endpoint, with `https://cloudflareinsights.com/cdn-cgi/rum` as the documented cross-origin fallback. It is added at the edge and is not authored, referenced, or configurable from this repository.
+
+Cloudflare Web Analytics is **intentionally enabled** by the owner. It complements CFLab and does not replace it:
+
+| Collector | Role | What it covers |
+| --- | --- | --- |
+| CFLab Analytics (`as_4YsDnNOcpAQq4l1ARNY2pl`) | Primary | Canonical product analytics: pageviews, artifact interactions, contact intent, UTM attribution, and every figure in this guide |
+| Cloudflare Web Analytics | Supplementary | Zone-level page-load performance and navigation telemetry; never a source for the reports in this guide |
+
+- **Boundary:** the beacon receives no artifact input, prompt text, contact-form content, or UTM parameters from this site's code, and it sets no cookies. It reports page URL, navigation timing, and browser/device metadata to Cloudflare.
+- **CSP:** `site-worker.mjs` permits both collectors with explicit hosts — `script-src` includes `https://static.cloudflareinsights.com` and `connect-src` includes `https://cloudflareinsights.com` — so the policy blocks neither collector and allows no other script or connect host.
+- **No remediation implied:** keeping the beacon is the documented configuration. Nothing in this guide requires disabling it, and the publishing registry records CFLab as the primary provider with Cloudflare Web Analytics as a supplementary collector.
 
 ## Running the Reproducible Read-Only Report
 

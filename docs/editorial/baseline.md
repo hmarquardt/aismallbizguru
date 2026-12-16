@@ -12,3 +12,13 @@ The static build copies an explicit file list and the validated artifact allowli
 - Publish through a checked PR and the existing main workflow. Success requires the exact deployed revision, successful public GETs, valid discovery metadata, usable article and artifact links, accessible layouts and a repeatable second-article build. A local preview alone cannot establish publication.
 
 A read-only launch-day query of production analytics found an existing campaign using source `x`, medium `social` and an artifact's slug as the campaign. The flagship uses that convention with its article slug. The production read returned seven historical site pageviews with a populated UTM source. These are baseline records, not editorial launch results.
+
+## TOOL-004 launch-day baseline · December 16, 2026
+
+`Build Your Own AI Industry Intelligence Desk` (`ai-industry-intelligence-desk`, TOOL-004) went live at commit `2665680`. Launch-day verification confirmed the live page and its revision, the catalog card, manifest and sitemap entries, both social images, browser-local prompt generation and copying, and CFLab event delivery. No artifact, Worker, or zone configuration changed.
+
+The baseline is one artifact session and one pageview for the UTC day (through ~15:49), attributed to the X campaign link: `utm_source=x`, `utm_medium=social`, `utm_campaign=ai-industry-intelligence-desk`, `utm_content=primary`, with no referrer (X strips referrers, so it classifies as `x_utm_referrer_stripped`). That session is **unclassified, not confirmed organic traffic**: it occurred before this checkpoint, no social post was published by the verification, and it cannot be distinguished from an owner link test. Confirmed organic traffic is zero sessions, with zero `example_generate` events, zero `copy_result` events, zero contact intents and zero catalog views. The Facebook campaign link recorded no sessions.
+
+Excluded from these totals: the `editorial-launch-verification` campaign and its sessions (three such rows exist on December 15; `npm run analytics:report` excludes them by default and D1 keeps them for audit), plus three untagged operator sessions created by this verification (an instrumentation check, a header check, and a direct collector replay). Only aggregate counts are recorded here; the session-level receipt stays out of the repository.
+
+Later checkpoints should rerun `npm run analytics:report -- --from <date> --to <date>` (which excludes `editorial-launch-verification`), exclude any untagged sessions created by verification or operator tooling, and re-query after a short settle interval because D1 `--remote` reads trail writes by several seconds. Campaign-tagged sessions without a referrer stay campaign-attributed; they are not organic.
